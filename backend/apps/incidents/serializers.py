@@ -1,5 +1,6 @@
 import math
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from rest_framework import serializers
 
@@ -43,6 +44,11 @@ class IncidentWriteSerializer(serializers.ModelSerializer):
             "pincode", "latitude", "longitude", "reported_at", "severity", "status", "source", "confidence",
             "department", "rainfall_mm", "is_synthetic",
         )
+
+    def create(self, validated_data):
+        # The legacy incidents table has no database-generated primary key.
+        validated_data.setdefault("id", str(uuid4()))
+        return super().create(validated_data)
 
     def validate_incident_id(self, value):
         return self._required_text(value, "incident_id", 32)
