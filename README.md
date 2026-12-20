@@ -1,191 +1,139 @@
 <div align="center">
 
-# 🌆 Civora
+# Civora
 
 ### See. Sense. Stay Ahead.
 
 **AI-powered urban intelligence for citizens**
 
-Understand what is happening around you, make sense of city signals, and participate in building better communities.
-
-<p>
-  <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite">
-  <img src="https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white" alt="Django">
-  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
-  <img src="https://img.shields.io/badge/LangGraph-1C1C1C?style=flat-square&logoColor=white" alt="LangGraph">
-  <img src="https://img.shields.io/badge/RAG-6C5CE7?style=flat-square&logoColor=white" alt="RAG">
-  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostGIS">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
-  <img src="https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=111827" alt="Render">
-</p>
-
-🌐 **Live app:** [civora-city.vercel.app](https://civora-city.vercel.app)<br>
-💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
+Explore civic incidents, understand locality-level signals, and participate in building better communities.
 
 </div>
 
 ---
 
-## 🏙️ Overview
+## What Civora does
 
-Civora is a citizen-first urban intelligence platform that turns scattered city information into clear, useful context. Citizens can explore nearby incidents, understand locality patterns, report civic issues, and learn from evidence-backed knowledge in one accessible experience.
+Civora is a citizen-first civic information platform. Citizens can browse and report urban incidents, while civic teams can review summaries, maps, trends, classification suggestions, possible duplicates, and anomaly signals.
 
-> ⚠️ Civora is an independent civic information platform. It is not a government authority and does not replace official emergency or public-service channels.
+> Civora is an independent civic information platform. It is not a government authority and does not replace official emergency or public-service channels.
 
-## ✨ What Civora offers
+### Current capabilities
 
-- 👀 **See:** Explore reports, disruptions, maps, and locality updates.
-- 🧭 **Sense:** Review AI-assisted classification, risk signals, trends, and connected impacts.
-- 🚀 **Stay ahead:** Follow clear status, confidence, verification, and participation cues.
-- 🙋 **Participate:** Submit civic issues with location, context, and optional evidence.
-- 📚 **Learn:** Search civic knowledge and inspect document provenance before relying on it.
+- Responsive React and TypeScript web application with a light visual theme.
+- Django and Django REST Framework API for incidents, accounts, analytics, knowledge, predictions, and workflows.
+- Leaflet maps with OpenStreetMap tiles and radius filtering.
+- TF-IDF plus Logistic Regression incident classification with class balancing and persisted prediction provenance.
+- NLP duplicate candidates using TF-IDF similarity together with distance and time-window constraints.
+- Explainable severity, rainfall, and recurrence risk baseline; it is **not** an XGBoost model or a calibrated probability.
+- Isolation Forest anomaly flags for daily incident counts when the available history is sufficiently varied.
+- PostgreSQL/PostGIS configuration, with a non-GeoDjango compatibility mode for local development.
 
-## 🌟 Key features
-
-### For citizens
-
-- 📱 Responsive desktop and mobile-friendly experience.
-- 🗺️ Interactive live city map with locality-focused discovery.
-- 📝 Civic issue reporting and complaint tracking.
-- 🔎 Search and filtering for incidents and updates.
-- ✅ Clear status, severity, confidence, and verification indicators.
-
-### For civic teams
-
-- 📊 Dashboard summaries, trends, and analytics reports.
-- 🏷️ Incident classification and severity estimation.
-- ♻️ Duplicate-report detection and locality anomaly signals.
-- 🔗 Impact-network views for connected urban issues.
-- 🤖 Agentic investigation and approval-ready workflows.
-- 📄 CSV and PDF reporting support.
-
-### Trust and privacy
-
-- 🔐 Secure authentication with an eight-character minimum password requirement.
-- 🛡️ Role-aware access and secure cookie-based sessions.
-- 🧑‍🤝‍🧑 Privacy-conscious citizen reporting.
-- 📢 Clear separation between community intelligence and official advisories.
-
-## 🧩 Architecture
+## Architecture
 
 ```text
 React + TypeScript + Vite
-        │
-        │ REST API + secure cookies
+        │ REST API
         ▼
-        Django + Django REST Framework
+Django + Django REST Framework
+  ├── incidents, accounts, reports, analytics, predictions
+  ├── scikit-learn intelligence services
+  └── PostgreSQL + optional PostGIS spatial fields
         │
-        ├── PostgreSQL + PostGIS
-        ├── scikit-learn intelligence services
-        ├── Knowledge ingestion and retrieval
-        ├── LangGraph workflow orchestration
-        └── OpenStreetMap + Leaflet mapping
+        └── OpenStreetMap tiles + Leaflet in the browser
 ```
 
-## 🛠️ Technology stack
+There is no separate FastAPI service in the current repository. Django is the API boundary; adding a second application server would duplicate responsibilities without improving the existing module boundaries.
+
+## Data provenance and model limitations
+
+Records have an `is_synthetic` flag. Dashboard analytics report whether the underlying incident set is simulated or contains persisted non-synthetic records. A persisted record is not automatically an independently verified official observation. Configured third-party feeds are not assumed to be live, and no public authority feed is claimed unless a connector is actually configured and its provenance is recorded.
+
+The included risk score is a deterministic, explainable baseline—not XGBoost, a forecast, or a calibrated probability. XGBoost is not currently a project dependency and the repository does not include a validated, labelled risk-training dataset. A production XGBoost model should only be introduced with versioned real-data provenance, leakage-safe temporal evaluation, calibration, and drift monitoring.
+
+Classification and anomaly outputs are decision-support signals. Confirm reports through appropriate civic processes before taking action. Do not use them as emergency alerts or as evidence of an individual's conduct.
+
+## Technology
 
 | Layer | Technologies |
 | --- | --- |
-| 🎨 Frontend | React, TypeScript, Vite, React Router, React Query, Framer Motion |
-| 🗺️ Mapping | Leaflet, React Leaflet, OpenStreetMap |
-| ⚡ Backend | Python, Django, Django REST Framework, PostgreSQL/PostGIS |
-| 🧠 Intelligence | scikit-learn, LangGraph, RAG, semantic retrieval, TF-IDF fallback |
-| 📄 Documents | PyMuPDF, python-docx, ReportLab |
-| 🔁 Automation | RPA workflows, Playwright, approval-aware portal actions |
-| 🔐 Security | Argon2, JWT, secure cookies, CSRF protection |
-| 🗄️ Data | PostgreSQL, PostGIS |
-| 🚀 Deployment | Docker, Vercel, Render |
+| Web | React 19, TypeScript, Vite, React Query |
+| Maps | Leaflet, React Leaflet, OpenStreetMap |
+| API | Python, Django 5.1, Django REST Framework |
+| ML | scikit-learn, TF-IDF, Logistic Regression, Isolation Forest |
+| Storage | PostgreSQL; optional PostGIS/GeoDjango |
+| Deployment | Docker Compose, Vercel, Render-compatible configuration |
 
-## 🔗 Live links
+## Local development
 
-- 🌐 **Web app:** [civora-city.vercel.app](https://civora-city.vercel.app)
-- 💚 **API health:** [civora-city.vercel.app/api/v1/health](https://civora-city.vercel.app/api/v1/health)
+### Requirements
 
-## 🚀 Local development
+- Node.js and npm
+- Python 3.12 (other compatible versions may work)
+- PostgreSQL for the full API experience; PostGIS and GDAL/GEOS are needed only for GeoDjango mode
+- Docker Desktop is optional
 
-### Prerequisites
+Copy `.env.example` to `.env` and set local values. Do not commit secrets. The default local setup can use `USE_GEODJANGO=false` when GeoDjango system libraries are unavailable.
 
-- Node.js
-- Python
-- PostgreSQL with PostGIS for the full backend experience
-- Docker Desktop for the container workflow
-
-### Start the frontend
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-The frontend runs at `http://localhost:5173`.
-
-### Start the backend
+### Backend
 
 ```powershell
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv ..\.venv
+..\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 $env:DJANGO_ENABLED="true"
-$env:USE_GEODJANGO="false"  # set true when GDAL/PostGIS libraries are installed
+$env:USE_GEODJANGO="false"
 python manage.py check
 python manage.py runserver 8001
 ```
 
-### Run the local services with Docker
+The API is served under `http://localhost:8001/api/v1`. Existing production tables are mapped through explicit Django model definitions; review schema compatibility before applying database changes.
+
+### Frontend
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+The Vite development server defaults to `http://localhost:5173`. Set `VITE_API_URL` to the backend API base URL when a proxy is not configured.
+
+### Docker
 
 ```powershell
 docker compose up --build
 ```
 
-## ✅ Validation
+## Validation
 
 ```powershell
-cd frontend
-npm run build
-
-cd ..\backend
+cd backend
 python -m pytest -q
+python manage.py check
+
+cd ..\frontend
+npm run build
 ```
 
-## 📁 Project structure
+The tests include Django health/route compatibility, model evaluation, and urban-intelligence edge cases. Database-dependent integration checks require the configured PostgreSQL service.
 
-```text
-.
-├── frontend/            # Citizen-facing Civora web experience
-├── backend/             # Django/DRF API and domain services
-├── docker-compose.yml   # Local PostgreSQL/PostGIS and Qdrant services
-└── README.md
-```
+## API overview
 
-## 🔒 Responsible use
+The main API is versioned at `/api/v1`. Representative endpoints include:
 
-Civora is an evolving prototype. Some development and demonstration flows use synthetic or seeded data. Before production use, connect the platform to validated, consent-aware, appropriately governed data sources and review security, retention, accessibility, and emergency communication requirements.
+- `GET /health`
+- `GET /incidents` and `POST /incidents`
+- `GET /incidents/{incident_id}`
+- `GET /maps/incidents`
+- `GET /dashboard/summary`
+- `GET /analytics/summary` and `/analytics/heatmap`
+- Prediction endpoints for classification, duplicates, risk, and anomaly analysis
 
-## 📌 Project status
+Check `backend/config/urls.py` and app URL modules for the current route inventory. Location filters validate latitude, longitude, and radius; incident pagination is capped to keep responses bounded.
 
-Civora is actively evolving across citizen services, urban intelligence, mapping, knowledge retrieval, analytics, and deployment workflows.
-
-## Backend status
-
-Civora runs on Django and Django REST Framework with PostgreSQL/PostGIS. The backend
-uses environment-based configuration, GeoDjango-compatible spatial services, and
-Gunicorn in production. Existing production tables are preserved through explicit,
-reviewed Django model mappings and non-destructive migrations.
-
-## 📄 Project note
-
-Civora is currently shared for demonstration, learning, and continued development.
-
-## 📚 Additional guides
+## Additional guides
 
 - [Local verification checklist](docs/LOCAL_CHECKLIST.md)
 - [Responsible civic data use](docs/RESPONSIBLE_DATA.md)
@@ -195,14 +143,16 @@ Civora is currently shared for demonstration, learning, and continued developmen
 - [Accessibility](docs/ACCESSIBILITY.md)
 - [Security model](docs/SECURITY_MODEL.md)
 - [Deployment checklist](docs/DEPLOYMENT_CHECKLIST.md)
+- [PostgreSQL/PostGIS setup](backend/docs/postgresql_postgis_setup.md)
+- [Classifier evaluation](backend/docs/model_evaluation.md)
 
-## Contributors
+## Project status
 
-- [Rohini Chaudhary](https://github.com/rohinichaudhary11) — product direction, full-stack development, and project maintenance.
+Civora is an evolving prototype for demonstration, learning, and continued development. Before production use, connect validated and governed data sources, review security and retention controls, verify accessibility, and evaluate model behavior on representative real incidents.
 
 <div align="center">
 
-### 🌆 See. Sense. Stay Ahead.
+### See. Sense. Stay Ahead.
 
 Built for clearer city understanding and more responsible civic participation.
 
