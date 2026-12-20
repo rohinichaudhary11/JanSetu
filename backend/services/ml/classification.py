@@ -1,8 +1,7 @@
 from uuid import uuid4
 
 from django.db import transaction
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from .model_evaluation import build_model
 
 from apps.incidents.models import Incident, MLPrediction
 
@@ -12,16 +11,20 @@ RANDOM_STATE = 20261128
 
 
 def classify_incident(incident: Incident) -> MLPrediction:
-    rows = list(Incident.objects.order_by("id"))
-    if len({row.incident_type for row in rows}) < 2:
-        raise ValueError("At least two incident categories are required for classification")
-    texts = [f"{row.title} {row.description}" for row in rows]
+    # Exclude the target to prevent a trivially optimistic self-prediction.
+    rows = list(Incident.objects.exclude(pk=incident.pk).order_by("id"))
     labels = [row.incident_type for row in rows]
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)
-    matrix = vectorizer.fit_transform(texts)
-    model = LogisticRegression(max_iter=500, solver="liblinear", random_state=RANDOM_STATE)
-    model.fit(matrix, labels)
-    probabilities = model.predict_proba(vectorizer.transform([f"{incident.title} {incident.description}"]))[0]
+    if len(set(labels)) < 2 or not rows:
+        raise ValueError("At least two incident categories are required for classification")
+    if not (f"{incident.title} {incident.description}").strip():
+        raise ValueError("Incident text is required for classification")
+    texts = [f"{row.title} {row.description}" for row in rows]
+    # Down-weight very frequent categories while retaining the established
+    # TF-IDF + Logistic Regression model and deterministic configuration.
+    model = build_model(RANDOM_STATE)
+    model.set_params(classifier__class_weight="balanced")
+    model.fit(texts, labels)
+    probabilities = model.predict_proba([f"{incident.title} {incident.description}"])[0]
     ranked = probabilities.argsort()[::-1][:3]
     alternatives = [{"category": model.classes_[index], "confidence": round(float(probabilities[index]), 4)} for index in ranked]
     with transaction.atomic():
