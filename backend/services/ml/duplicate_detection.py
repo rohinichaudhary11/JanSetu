@@ -14,11 +14,19 @@ def distance_km(first_lat, first_lon, second_lat, second_lon):
 
 
 def duplicate_candidates(incident: Incident, limit: int = 5) -> list[dict]:
+    if limit < 1:
+        return []
     rows = list(Incident.objects.exclude(id=incident.id).filter(reported_at__range=(incident.reported_at - timedelta(days=3), incident.reported_at + timedelta(days=3))))
     if not rows:
         return []
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
-    matrix = vectorizer.fit_transform([f"{incident.title} {incident.description}"] + [f"{row.title} {row.description}" for row in rows])
+    texts = [f"{incident.title} {incident.description}".strip()] + [f"{row.title} {row.description}".strip() for row in rows]
+    if not texts[0] or not any(text for text in texts[1:]):
+        return []
+    vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, strip_accents="unicode", lowercase=True)
+    try:
+        matrix = vectorizer.fit_transform(texts)
+    except ValueError:  # Empty vocabulary (e.g. punctuation-only reports).
+        return []
     similarities = (matrix[1:] @ matrix[0].T).toarray().ravel()
     results = []
     for index, row in enumerate(rows):
