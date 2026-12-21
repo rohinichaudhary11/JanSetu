@@ -2,11 +2,11 @@
 
 # JanSetu
 
-### See, Sense, Solve
+### See, Sense, Stay Ahead
 
 **AI-powered urban intelligence for citizens**
 
-*हर शहर की समझ, हर नागरिक के संग*
+*देखें, समझें, आगे रहें*
 
 Explore civic incidents, understand locality-level signals, and participate in building better communities.
 
@@ -154,7 +154,7 @@ JanSetu is an evolving prototype for demonstration, learning, and continued deve
 
 <div align="center">
 
-### See, Sense, Solve
+### See, Sense, Stay Ahead
 
 Built for clearer city understanding and more responsible civic participation.
 
