@@ -1,85 +1,92 @@
-<div align="center">
-
 # JanSetu
 
-### See, Sense, Stay Ahead
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
+  <img alt="TypeScript 5.7" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" />
+  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
+  <img alt="Django 5.1" src="https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white" />
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" />
+  <img alt="Leaflet" src="https://img.shields.io/badge/Leaflet-Maps-199900?logo=leaflet&logoColor=white" />
+  <img alt="Live application" src="https://img.shields.io/badge/Status-Live-0F766E" />
+</p>
 
-**AI-powered urban intelligence for citizens**
+<p align="center"><strong>See, Sense, Stay Ahead</strong></p>
 
-*देखें, समझें, आगे रहें*
+<p align="center">An AI-assisted urban intelligence platform for exploring civic incidents, understanding city patterns, and helping communities make informed decisions.</p>
 
-Explore civic incidents, understand locality-level signals, and participate in building better communities.
+<p align="center"><a href="https://jansetu-india.vercel.app">🌐 Open the live JanSetu app</a></p>
 
-[Open the JanSetu app](https://jansetu-india.vercel.app)
+## 🌉 Overview
 
-</div>
+JanSetu brings civic issue reporting and city-level insights together in one place. Residents can explore incidents on an interactive map, review trends, and get context from analytics and explainable risk indicators. The interface supports English and Hindi, with a language switcher built into the app.
 
----
+The project is designed as a community-facing decision-support tool. It does not replace official emergency services, municipal channels, or verified government notices.
 
-## What JanSetu does
+## ✨ What you can do
 
-JanSetu is a citizen-first civic information platform. Citizens can browse and report urban incidents, while civic teams can review summaries, maps, trends, classification suggestions, possible duplicates, and anomaly signals.
+- 🗺️ **Explore incidents:** Browse civic reports on an interactive map and inspect their location, category, status, and available details.
+- 📊 **Understand city patterns:** Review dashboard summaries, category breakdowns, trends, and heatmap-style views.
+- 🧠 **Get decision support:** Use TF-IDF and Logistic Regression classification, duplicate candidates based on text/location/time, explainable risk summaries, and anomaly signals to add context to reports.
+- 🌐 **Switch languages:** Use the English/Hindi interface option.
+- 📱 **Use a responsive interface:** Navigate the core experience across desktop and mobile-sized screens.
 
-> JanSetu is an independent civic information platform. It is not a government authority and does not replace official emergency or public-service channels.
-
-### Current capabilities
-
-- Responsive React and TypeScript web application with a light visual theme.
-- Django and Django REST Framework API for incidents, accounts, analytics, knowledge, predictions, and workflows.
-- Leaflet maps with OpenStreetMap tiles and radius filtering.
-- TF-IDF plus Logistic Regression incident classification with class balancing and persisted prediction provenance.
-- NLP duplicate candidates using TF-IDF similarity together with distance and time-window constraints.
-- Explainable severity, rainfall, and recurrence risk baseline; it is **not** an XGBoost model or a calibrated probability.
-- Isolation Forest anomaly flags for daily incident counts when the available history is sufficiently varied.
-- PostgreSQL/PostGIS configuration, with a non-GeoDjango compatibility mode for local development.
-
-## Architecture
+## 🧱 Architecture
 
 ```text
-React + TypeScript + Vite
-        │ REST API
-        ▼
-Django + Django REST Framework
-  ├── incidents, accounts, reports, analytics, predictions
-  ├── scikit-learn intelligence services
-  └── PostgreSQL + optional PostGIS spatial fields
-        │
-        └── OpenStreetMap tiles + Leaflet in the browser
+┌─────────────────────────────┐       HTTP / JSON       ┌──────────────────────────────┐
+│ React + TypeScript + Vite   │  ────────────────────▶  │ Django REST API               │
+│ Leaflet maps                │  ◀────────────────────  │ Analytics and prediction APIs  │
+└─────────────────────────────┘                         └──────────────┬───────────────┘
+                                                                       │
+                                                        ┌──────────────▼───────────────┐
+                                                        │ PostgreSQL                   │
+                                                        │ Qdrant (optional vector store)│
+                                                        └──────────────────────────────┘
 ```
 
-There is no separate FastAPI service in the current repository. Django is the API boundary; adding a second application server would duplicate responsibilities without improving the existing module boundaries.
+### 🧰 Technology
 
-## Data provenance and model limitations
-
-Records have an `is_synthetic` flag. Dashboard analytics report whether the underlying incident set is simulated or contains persisted non-synthetic records. A persisted record is not automatically an independently verified official observation. Configured third-party feeds are not assumed to be live, and no public authority feed is claimed unless a connector is actually configured and its provenance is recorded.
-
-The included risk score is a deterministic, explainable baseline—not XGBoost, a forecast, or a calibrated probability. XGBoost is not currently a project dependency and the repository does not include a validated, labelled risk-training dataset. A production XGBoost model should only be introduced with versioned real-data provenance, leakage-safe temporal evaluation, calibration, and drift monitoring.
-
-Classification and anomaly outputs are decision-support signals. Confirm reports through appropriate civic processes before taking action. Do not use them as emergency alerts or as evidence of an individual's conduct.
-
-## Technology
-
-| Layer | Technologies |
+| Area | Technologies |
 | --- | --- |
-| Web | React 19, TypeScript, Vite, React Query |
-| Maps | Leaflet, React Leaflet, OpenStreetMap |
-| API | Python, Django 5.1, Django REST Framework |
-| ML | scikit-learn, TF-IDF, Logistic Regression, Isolation Forest |
-| Storage | PostgreSQL; optional PostGIS/GeoDjango |
-| Deployment | Docker Compose, Vercel, Render-compatible configuration |
+| Frontend | React 19, TypeScript, Vite, React Query, Leaflet |
+| Backend | Python, Django, Django REST Framework |
+| Intelligence | scikit-learn, TF-IDF, Logistic Regression, Isolation Forest |
+| Primary data store | PostgreSQL |
+| Spatial support | Optional PostGIS/GeoDjango configuration |
+| Vector service | Qdrant (optional service in the local Compose setup) |
+| Hosting | Vercel frontend; Django API deployment configured separately |
 
-## Local development
+## 🚀 Run locally
 
-### Requirements
+### Prerequisites
 
 - Node.js and npm
-- Python 3.12 (other compatible versions may work)
-- PostgreSQL for the full API experience; PostGIS and GDAL/GEOS are needed only for GeoDjango mode
-- Docker Desktop is optional
+- Python 3.12 recommended
+- PostgreSQL
+- Git
+- Docker Compose is optional for starting the repository's PostgreSQL and Qdrant services
 
-Copy `.env.example` to `.env` and set local values. Do not commit secrets. The default local setup can use `USE_GEODJANGO=false` when GeoDjango system libraries are unavailable.
+### 1. Get the project
 
-### Backend
+```bash
+git clone https://github.com/rohinichaudhary11/JanSetu.git
+cd JanSetu
+```
+
+### 2. Configure the backend
+
+Create a root `.env` file based on `.env.example`. Set the PostgreSQL connection details for your local database. If you use the included Docker Compose services, use the matching values below:
+
+```dotenv
+DB_NAME=civora
+DB_USER=civora
+DB_PASSWORD=civora_dev
+DB_HOST=127.0.0.1
+DB_PORT=5432
+```
+
+Install the Python dependencies and start Django from the `backend` directory:
 
 ```powershell
 cd backend
@@ -92,72 +99,109 @@ python manage.py check
 python manage.py runserver 8001
 ```
 
-The API is served under `http://localhost:8001/api/v1`. Existing production tables are mapped through explicit Django model definitions; review schema compatibility before applying database changes.
+The API will be available at `http://127.0.0.1:8001`. Keep this terminal running while using the frontend.
 
-### Frontend
+### 3. Start the frontend
 
-```powershell
+In a second terminal, from the project root:
+
+```bash
 cd frontend
 npm ci
 npm run dev
 ```
 
-The Vite development server defaults to `http://localhost:5173`. Set `VITE_API_URL` to the backend API base URL when a proxy is not configured.
+Open the local URL printed by Vite (typically `http://localhost:5173`).
 
-### Docker
+### 🐳 Optional: start supporting services with Docker Compose
 
-```powershell
-docker compose up --build
+From the project root, run:
+
+```bash
+docker compose up -d
 ```
 
-## Validation
+This Compose configuration starts PostgreSQL and Qdrant; it does **not** start the Django API or Vite frontend. Run those separately using the steps above. To stop the services, run `docker compose down`.
 
-```powershell
-cd backend
-python -m pytest -q
+## 🔌 API overview
+
+The Django API exposes endpoints for application health, incidents, maps, dashboard and analytics summaries, and prediction helpers. Representative routes include:
+
+- `GET /api/v1/health/` — service health
+- `GET /api/v1/incidents/` — incident collection
+- `GET /api/v1/maps/incidents/` — map-ready incident data
+- `GET /api/v1/dashboard/summary/` — dashboard summary
+- `GET /api/v1/analytics/summary/` and `GET /api/v1/analytics/heatmap/` — analytics data
+- Prediction routes for classification, duplicate matching, risk, and anomaly signals
+
+Check the backend URL configuration for the current route definitions and request parameters.
+
+## 🛡️ Data and model notes
+
+- Records carry an `is_synthetic` flag where applicable. Dashboard analytics indicate whether records are simulated or include persisted non-synthetic records; persisted does not mean independently verified or an official observation.
+- The risk score is a deterministic, explainable baseline using severity, rainfall, and recurrence—not XGBoost, a forecast, or a calibrated probability. XGBoost is not a project dependency, and the repository does not include a validated, labelled risk-training dataset.
+- Classification and anomaly outputs are decision-support signals, not official alerts or evidence of an individual's conduct. Confirm reports through appropriate civic processes before acting.
+- Configured third-party feeds are not assumed to be live. No public authority feed is claimed unless a connector is configured and provenance is recorded.
+- Use official local channels to verify urgent information. JanSetu does not replace emergency or public-service channels.
+
+## ✅ Validation and development
+
+Useful backend checks from the `backend` directory:
+
+```bash
 python manage.py check
+python manage.py test
+```
 
-cd ..\frontend
+Frontend scripts from the `frontend` directory:
+
+```bash
+npm run lint
 npm run build
 ```
 
-The tests include Django health/route compatibility, model evaluation, and urban-intelligence edge cases. Database-dependent integration checks require the configured PostgreSQL service.
+Use the project lockfile (`npm ci`) to install the frontend dependencies reproducibly.
 
-## API overview
-
-The main API is versioned at `/api/v1`. Representative endpoints include:
-
-- `GET /health`
-- `GET /incidents` and `POST /incidents`
-- `GET /incidents/{incident_id}`
-- `GET /maps/incidents`
-- `GET /dashboard/summary`
-- `GET /analytics/summary` and `/analytics/heatmap`
-- Prediction endpoints for classification, duplicates, risk, and anomaly analysis
-
-Check `backend/config/urls.py` and app URL modules for the current route inventory. Location filters validate latitude, longitude, and radius; incident pagination is capped to keep responses bounded.
-
-## Additional guides
+## 📚 Further documentation
 
 - [Local verification checklist](docs/LOCAL_CHECKLIST.md)
 - [Responsible civic data use](docs/RESPONSIBLE_DATA.md)
 - [API smoke tests](docs/API_SMOKE_TESTS.md)
 - [Frontend troubleshooting](docs/FRONTEND_TROUBLESHOOTING.md)
-- [Contributing](docs/CONTRIBUTING.md)
-- [Accessibility](docs/ACCESSIBILITY.md)
+- [Contributing guide](docs/CONTRIBUTING.md)
+- [Accessibility guide](docs/ACCESSIBILITY.md)
 - [Security model](docs/SECURITY_MODEL.md)
 - [Deployment checklist](docs/DEPLOYMENT_CHECKLIST.md)
-- [PostgreSQL/PostGIS setup](backend/docs/postgresql_postgis_setup.md)
+- [PostgreSQL and PostGIS setup](backend/docs/postgresql_postgis_setup.md)
 - [Classifier evaluation](backend/docs/model_evaluation.md)
 
-## Project status
+## 📁 Project layout
 
-JanSetu is an evolving prototype for demonstration, learning, and continued development. Before production use, connect validated and governed data sources, review security and retention controls, verify accessibility, and evaluate model behavior on representative real incidents.
+```text
+JanSetu/
+├── backend/          # Django API, analytics, and prediction services
+├── frontend/         # React + TypeScript application
+├── docker-compose.yml# Local PostgreSQL and Qdrant services
+├── .env.example      # Example environment configuration
+└── README.md         # Project guide
+```
 
-<div align="center">
+## 🤝 Contributing
 
-### See, Sense, Stay Ahead
+1. Create a focused branch for your change.
+2. Keep changes small and document any new configuration or API behavior.
+3. Run the relevant checks for the part of the project you changed.
+4. Open a pull request with a clear summary and verification notes.
 
-Built for clearer city understanding and more responsible civic participation.
+## 📄 License
 
-</div>
+See the repository's license file for applicable terms.
+
+## 📌 Project status
+
+JanSetu is an evolving civic information prototype for demonstration, learning, and continued development. Production use requires validated and governed data sources, reviewed security and retention controls, accessibility verification, and evaluation of model behavior on representative real incidents.
+
+## 🔗 Links
+
+- 🌐 [Live application](https://jansetu-india.vercel.app)
+- 💻 [GitHub repository](https://github.com/rohinichaudhary11/JanSetu)
