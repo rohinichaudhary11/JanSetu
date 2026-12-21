@@ -1,10 +1,12 @@
 <div align="center">
 
-# Civora
+# JanSetu
 
-### See. Sense. Stay Ahead.
+### See, Sense, Solve
 
 **AI-powered urban intelligence for citizens**
+
+*हर शहर की समझ, हर नागरिक के संग*
 
 Explore civic incidents, understand locality-level signals, and participate in building better communities.
 
@@ -12,11 +14,11 @@ Explore civic incidents, understand locality-level signals, and participate in b
 
 ---
 
-## What Civora does
+## What JanSetu does
 
-Civora is a citizen-first civic information platform. Citizens can browse and report urban incidents, while civic teams can review summaries, maps, trends, classification suggestions, possible duplicates, and anomaly signals.
+JanSetu is a citizen-first civic information platform. Citizens can browse and report urban incidents, while civic teams can review summaries, maps, trends, classification suggestions, possible duplicates, and anomaly signals.
 
-> Civora is an independent civic information platform. It is not a government authority and does not replace official emergency or public-service channels.
+> JanSetu is an independent civic information platform. It is not a government authority and does not replace official emergency or public-service channels.
 
 ### Current capabilities
 
@@ -148,11 +150,11 @@ Check `backend/config/urls.py` and app URL modules for the current route invento
 
 ## Project status
 
-Civora is an evolving prototype for demonstration, learning, and continued development. Before production use, connect validated and governed data sources, review security and retention controls, verify accessibility, and evaluate model behavior on representative real incidents.
+JanSetu is an evolving prototype for demonstration, learning, and continued development. Before production use, connect validated and governed data sources, review security and retention controls, verify accessibility, and evaluate model behavior on representative real incidents.
 
 <div align="center">
 
-### See. Sense. Stay Ahead.
+### See, Sense, Solve
 
 Built for clearer city understanding and more responsible civic participation.
 
