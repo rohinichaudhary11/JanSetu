@@ -1,25 +1,24 @@
 <div align="center">
 
-# JanSetu
+# 🌉 JanSetu
 
 ### See, Sense, Stay Ahead
 
-<p>
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
-  <img alt="TypeScript 5.7" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" />
-  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
-  <img alt="Django 5.1" src="https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white" />
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" />
-  <img alt="Leaflet" src="https://img.shields.io/badge/Leaflet-Maps-199900?logo=leaflet&logoColor=white" />
-  <img alt="Live application" src="https://img.shields.io/badge/Status-Live-0F766E" />
-</p>
+An AI-assisted urban intelligence platform for exploring civic incidents, understanding city patterns, and helping communities make informed decisions.
+
+[![React 19](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/) [![TypeScript 5.7](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite 6](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=FFD62E)](https://vite.dev/) [![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white)](https://tanstack.com/query/)
+
+[![Django 5.1](https://img.shields.io/badge/Django-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/) [![Django REST Framework](https://img.shields.io/badge/Django_REST_Framework-A30000?style=flat-square&logo=django&logoColor=white)](https://www.django-rest-framework.org/) [![Python 3.12](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/) [![scikit--learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com/) [![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
+
+🌐 **Live app:** [jansetu-india.vercel.app](https://jansetu-india.vercel.app)
+
+**[Overview](#-overview) · [Features](#-what-you-can-do) · [Architecture](#-architecture) · [Quick Start](#-run-locally) · [API](#-api-overview) · [Technology](#-technology) · [Documentation](#-further-documentation)**
 
 </div>
 
-<p align="center">An AI-assisted urban intelligence platform for exploring civic incidents, understanding city patterns, and helping communities make informed decisions.</p>
-
-<p align="center"><a href="https://jansetu-india.vercel.app">🌐 Open the live JanSetu app</a></p>
+---
 
 ## 🌉 Overview
 
