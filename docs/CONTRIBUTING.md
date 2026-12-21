@@ -1,4 +1,4 @@
-# Contributing to Civora
+# Contributing to JanSetu
 
 ## Before opening a change
 

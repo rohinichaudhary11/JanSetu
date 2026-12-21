@@ -1,6 +1,6 @@
 # Local verification checklist
 
-Use this checklist before sharing a Civora demo.
+Use this checklist before sharing a JanSetu demo.
 
 - [ ] Install frontend dependencies and confirm the Vite development server starts.
 - [ ] Create the backend environment and install `backend/requirements.txt`.

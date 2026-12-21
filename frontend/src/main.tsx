@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { CivoraApp as App } from './CivoraApp'
+import { JanSetuApp as App } from './JanSetuApp'
 import './styles.css'
 
 const queryClient = new QueryClient()

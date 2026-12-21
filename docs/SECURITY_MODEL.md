@@ -1,6 +1,6 @@
 # Security model
 
-Civora separates public exploration from authenticated participation and role-aware operations.
+JanSetu separates public exploration from authenticated participation and role-aware operations.
 
 - Keep session cookies secure and send CSRF protection on state-changing requests.
 - Validate all user-controlled text, coordinates, timestamps, and enumerated values at the API boundary.

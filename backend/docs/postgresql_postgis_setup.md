@@ -22,9 +22,9 @@ If the database already exists, the `CREATE DATABASE` command reports a
 duplicate-database error; continue with the extension and verification
 commands. The expected spatial result is `POINT(77.44 28.67)`.
 
-## Initialize Django against the existing Civora schema
+## Initialize Django against the existing JanSetu schema
 
-The Django models preserve the existing Civora domain tables and data. Apply
+The Django models preserve the existing JanSetu domain tables and data. Apply
 the built-in Django framework migrations only; the domain tables must already
 be provisioned in the database:
 
@@ -34,7 +34,7 @@ cd backend
 ```
 
 Do not run destructive reset commands or recreate domain tables against a
-database containing Civora data.
+database containing JanSetu data.
 
 ## GeoDjango on Windows
 

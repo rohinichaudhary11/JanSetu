@@ -33,13 +33,13 @@ class TrendsView(APIView):
 class CSVView(APIView):
     def get(self, request):
         city = request.query_params.get("city", "Meerut")
-        return HttpResponse(csv_export(city), content_type="text/csv", headers={"Content-Disposition": f"attachment; filename=civora-{city.lower()}-incidents.csv"})
+        return HttpResponse(csv_export(city), content_type="text/csv", headers={"Content-Disposition": f"attachment; filename=jansetu-{city.lower()}-incidents.csv"})
 
 
 class PDFView(APIView):
     def get(self, request):
         city = request.query_params.get("city", "Meerut")
-        return HttpResponse(pdf_report(city), content_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=civora-{city.lower()}-report.pdf"})
+        return HttpResponse(pdf_report(city), content_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=jansetu-{city.lower()}-report.pdf"})
 
 
 class ImpactNetworkView(APIView):

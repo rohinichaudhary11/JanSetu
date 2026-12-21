@@ -10,6 +10,8 @@
 
 Explore civic incidents, understand locality-level signals, and participate in building better communities.
 
+[Open the JanSetu app](https://jansetu-india.vercel.app)
+
 </div>
 
 ---

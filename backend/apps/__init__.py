@@ -1,1 +1,1 @@
-"""Django applications for the Civora migration."""
+"""Django applications for the JanSetu migration."""

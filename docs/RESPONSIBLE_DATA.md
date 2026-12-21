@@ -1,6 +1,6 @@
 # Responsible civic data use
 
-Civora presents community reports and AI-assisted context. It should make uncertainty visible and should not be treated as an official emergency or government channel.
+JanSetu presents community reports and AI-assisted context. It should make uncertainty visible and should not be treated as an official emergency or government channel.
 
 ## Review before using data
 

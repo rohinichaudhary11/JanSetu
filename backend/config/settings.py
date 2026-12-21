@@ -1,4 +1,4 @@
-"""Environment-based Django settings for Civora."""
+"""Environment-based Django settings for JanSetu."""
 
 from pathlib import Path
 from urllib.parse import quote, urlparse

@@ -1,4 +1,4 @@
-"""Leakage-safe evaluation for Civora's existing incident classifier.
+"""Leakage-safe evaluation for JanSetu's existing incident classifier.
 
 The production classifier uses word and bigram TF-IDF followed
 by Logistic Regression.  This module evaluates that same configuration on a
@@ -7,7 +7,7 @@ vocabulary and IDF weights are learned from the training partition only.
 
 Metrics are calculated with both macro and weighted averaging.  Macro averages
 give every incident category equal influence, while weighted averages reflect
-the observed class distribution.  This is useful for Civora's imbalanced
+the observed class distribution.  This is useful for JanSetu's imbalanced
 incident categories without changing the production model configuration.
 """
 
@@ -216,7 +216,7 @@ def evaluate_records(
         },
         "limitations": [
             "A single holdout is an estimate, not a confidence interval or production guarantee.",
-            "The seeded Civora dataset is synthetic when the dataset flag says so; real labelled incidents are needed before deployment decisions.",
+            "The seeded JanSetu dataset is synthetic when the dataset flag says so; real labelled incidents are needed before deployment decisions.",
             "No production model replacement or hyperparameter change is made by this evaluator.",
         ],
     }
@@ -257,7 +257,7 @@ def render_markdown_report(result: dict[str, Any]) -> str:
     metrics = result["metrics"]
     dataset = result["dataset"]
     lines = [
-        "# Civora Logistic Regression evaluation",
+        "# JanSetu Logistic Regression evaluation",
         "",
         f"- Model: `{result['model_name']}` `{result['model_version']}`",
         f"- Evaluation: {result['evaluation_type']}",

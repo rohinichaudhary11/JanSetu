@@ -1,6 +1,6 @@
 # Incident classifier evaluation
 
-The evaluator in [`app/model_evaluation.py`](../app/model_evaluation.py) measures Civora's existing `tfidf-logistic-incident-classifier` without changing its model configuration.
+The evaluator in [`app/model_evaluation.py`](../app/model_evaluation.py) measures JanSetu's existing `tfidf-logistic-incident-classifier` without changing its model configuration.
 
 ## Evaluation protocol
 
