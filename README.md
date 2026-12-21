@@ -1,6 +1,10 @@
+<div align="center">
+
 # JanSetu
 
-<p align="center">
+### See, Sense, Stay Ahead
+
+<p>
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
   <img alt="TypeScript 5.7" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white" />
   <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
@@ -11,7 +15,7 @@
   <img alt="Live application" src="https://img.shields.io/badge/Status-Live-0F766E" />
 </p>
 
-<p align="center"><strong>See, Sense, Stay Ahead</strong></p>
+</div>
 
 <p align="center">An AI-assisted urban intelligence platform for exploring civic incidents, understanding city patterns, and helping communities make informed decisions.</p>
 
