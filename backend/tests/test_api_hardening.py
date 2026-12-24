@@ -139,3 +139,10 @@ def test_serializer_rejects_future_report_dates():
 
     with pytest.raises(ValidationError, match="future"):
         serializer.validate_reported_at(datetime.now(timezone.utc).replace(year=2035))
+
+
+def test_serializer_rejects_naive_report_dates():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="timezone offset"):
+        serializer.validate_reported_at(datetime(2026, 1, 1))
