@@ -6,6 +6,7 @@ from unittest.mock import patch
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 import django
+import pytest
 
 django.setup()
 
