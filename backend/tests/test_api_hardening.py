@@ -132,3 +132,10 @@ def test_serializer_rejects_confidence_above_one():
 
     with pytest.raises(ValidationError, match="between 0 and 1"):
         serializer.validate({"confidence": 1.1})
+
+
+def test_serializer_rejects_future_report_dates():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="future"):
+        serializer.validate_reported_at(datetime.now(timezone.utc).replace(year=2035))
