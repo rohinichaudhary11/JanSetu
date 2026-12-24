@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ from rest_framework.exceptions import ValidationError
 from apps.core.exceptions import exception_handler
 from apps.incidents.serializers import IncidentWriteSerializer
 from apps.core.middleware import RequestIDMiddleware
+from apps.incidents.views import _distance_km
 from services.rag.knowledge import search_knowledge
 
 
@@ -70,3 +72,7 @@ def test_request_id_is_bounded_before_returning_to_clients():
 
     assert len(request.request_id) == 128
     assert len(response["X-Request-ID"]) == 128
+
+
+def test_distance_helper_returns_zero_for_same_coordinates():
+    assert _distance_km(28.9845, 77.7064, 28.9845, 77.7064) == 0
