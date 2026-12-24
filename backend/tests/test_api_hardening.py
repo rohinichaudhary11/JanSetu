@@ -111,3 +111,10 @@ def test_serializer_rejects_unsupported_incident_category():
 
     with pytest.raises(ValidationError, match="not supported"):
         serializer.validate_incident_type("Unsupported category")
+
+
+def test_serializer_rejects_out_of_range_latitude():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="between -90 and 90"):
+        serializer.validate({"latitude": 91})
