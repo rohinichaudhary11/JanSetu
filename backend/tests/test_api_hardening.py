@@ -160,3 +160,9 @@ def test_serializer_rejects_negative_rainfall_with_clear_message():
 
     with pytest.raises(ValidationError, match="must not be negative"):
         serializer.validate({"rainfall_mm": -0.01})
+
+
+def test_blank_knowledge_search_skips_semantic_backend():
+    with patch("services.rag.knowledge.search_chunks") as semantic:
+        assert search_knowledge("") == []
+        semantic.assert_not_called()
