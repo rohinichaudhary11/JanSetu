@@ -146,3 +146,10 @@ def test_serializer_rejects_naive_report_dates():
 
     with pytest.raises(ValidationError, match="timezone offset"):
         serializer.validate_reported_at(datetime(2026, 1, 1))
+
+
+def test_serializer_accepts_current_timezone_aware_report_date():
+    serializer = IncidentWriteSerializer()
+    reported_at = datetime.now(timezone.utc)
+
+    assert serializer.validate_reported_at(reported_at) == reported_at
