@@ -61,6 +61,7 @@ AUTH_SECRET = env("AUTH_SECRET", SECRET_KEY)
 ACCESS_TOKEN_MINUTES = int(env("ACCESS_TOKEN_MINUTES", "30"))
 REFRESH_TOKEN_DAYS = int(env("REFRESH_TOKEN_DAYS", "14"))
 DEBUG = env_bool("DJANGO_DEBUG", env("ENVIRONMENT", "development") != "production")
+ENVIRONMENT = env("ENVIRONMENT", "development")
 DEMO_MODE = env_bool("DEMO_MODE", True)
 ALLOWED_HOSTS = [host.strip() for host in env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if host.strip()]
 
@@ -132,6 +133,10 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in env("CSRF_TRUSTED_ORIGINS", env("FRONTEND_URL", "http://localhost:5173")).split(",") if origin.strip()]
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in env("CORS_ALLOWED_ORIGINS", env("FRONTEND_URL", "http://localhost:5173")).split(",") if origin.strip()]
 CORS_ALLOW_CREDENTIALS = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+X_FRAME_OPTIONS = "DENY"
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", ENVIRONMENT == "production")
 
 REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],

@@ -105,6 +105,8 @@ class IncidentWriteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"longitude": "must be between -180 and 180"})
         if "confidence" in attrs and not 0 <= attrs["confidence"] <= 1:
             raise serializers.ValidationError({"confidence": "must be between 0 and 1"})
+        if "rainfall_mm" in attrs and attrs["rainfall_mm"] < 0:
+            raise serializers.ValidationError({"rainfall_mm": "must not be negative"})
         return attrs
 
     @staticmethod

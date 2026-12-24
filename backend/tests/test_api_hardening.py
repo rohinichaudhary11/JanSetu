@@ -1,0 +1,72 @@
+import os
+from types import SimpleNamespace
+from unittest.mock import patch
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+import django
+
+django.setup()
+
+from django.http import HttpResponse
+from django.test import Client
+from rest_framework.exceptions import ValidationError
+
+from apps.core.exceptions import exception_handler
+from apps.incidents.serializers import IncidentWriteSerializer
+from apps.core.middleware import RequestIDMiddleware
+from services.rag.knowledge import search_knowledge
+
+
+def test_validation_error_preserves_request_id_in_json_envelope():
+    request = SimpleNamespace(request_id="request-123")
+    response = exception_handler(ValidationError({"name": ["required"]}), {"request": request})
+
+    assert response.data["error"]["request_id"] == "request-123"
+    assert response.data["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_unknown_api_route_returns_request_id_header():
+    response = Client().get("/api/v1/does-not-exist", HTTP_X_REQUEST_ID="client-request")
+
+    assert response.status_code == 404
+    assert response["X-Request-ID"] == "client-request"
+    assert float(response["X-Response-Time-ms"]) >= 0
+
+
+def test_knowledge_search_rejects_blank_queries_without_touching_storage():
+    with patch("services.rag.knowledge.KnowledgeChunk.objects") as manager:
+        assert search_knowledge("   ") == []
+        manager.all.assert_not_called()
+
+
+def test_knowledge_search_handles_stopword_only_fallback_content():
+    row = SimpleNamespace(
+        id="chunk-1",
+        document_id="doc-1",
+        content="the and of",
+        document=SimpleNamespace(title="Guide", organisation="City", category="Safety", source_url=None, verification_status="Unverified"),
+        page_number=1,
+    )
+    manager = SimpleNamespace(select_related=lambda *_: SimpleNamespace(all=lambda: [row]))
+    with patch("services.rag.knowledge.search_chunks", return_value=[]), patch("services.rag.knowledge.KnowledgeChunk.objects", manager):
+        assert search_knowledge("the") == []
+
+
+def test_incident_serializer_rejects_negative_rainfall():
+    serializer = IncidentWriteSerializer()
+
+    try:
+        serializer.validate({"rainfall_mm": -1})
+    except ValidationError as error:
+        assert "rainfall_mm" in error.detail
+    else:
+        raise AssertionError("negative rainfall should be rejected")
+
+
+def test_request_id_is_bounded_before_returning_to_clients():
+    request = SimpleNamespace(headers={"X-Request-ID": "x" * 300})
+    response = RequestIDMiddleware(lambda _: HttpResponse("ok"))(request)
+
+    assert len(request.request_id) == 128
+    assert len(response["X-Request-ID"]) == 128

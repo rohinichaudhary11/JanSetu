@@ -9,13 +9,15 @@ def exception_handler(exc, context):
         detail = str(response.data["detail"])
     else:
         detail = "Request validation failed" if response.status_code == 400 else "Request failed"
+    request = context.get("request")
+    request_id = getattr(request, "request_id", None) or response.headers.get("X-Request-ID", "django-request")
     response.data = {
         "detail": detail,
         "error": {
             "code": "VALIDATION_ERROR" if response.status_code == 400 else "REQUEST_ERROR",
             "message": detail,
             "details": response.data if isinstance(response.data, dict) else [],
-            "request_id": response.headers.get("X-Request-ID", "django-request"),
+            "request_id": request_id,
         },
     }
     return response

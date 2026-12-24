@@ -1,4 +1,4 @@
-from math import asin, cos, radians, sin, sqrt
+from math import asin, cos, isfinite, radians, sin, sqrt
 
 from django.conf import settings
 from django.db.models import Count, Q
@@ -100,7 +100,7 @@ class MapIncidentsView(IncidentListView):
                 radius = float(request.query_params.get("radius_km", "25"))
             except ValueError:
                 return Response({"detail": "coordinates and radius_km must be numeric"}, status=422)
-            if not -90 <= latitude <= 90 or not -180 <= longitude <= 180 or not 0 < radius <= 100:
+            if not all(isfinite(value) for value in (latitude, longitude, radius)) or not -90 <= latitude <= 90 or not -180 <= longitude <= 180 or not 0 < radius <= 100:
                 return Response({"detail": "coordinates or radius_km are outside the allowed range"}, status=422)
             if settings.USE_GEODJANGO:
                 point = Point(longitude, latitude, srid=4326)

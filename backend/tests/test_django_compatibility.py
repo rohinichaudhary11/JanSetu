@@ -14,7 +14,10 @@ def test_django_health_endpoint_returns_compatible_shape():
 
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert response.json()["environment"]
+    assert response.json()["timestamp"]
     assert response["X-Request-ID"]
+    assert float(response["X-Response-Time-ms"]) >= 0
 
 
 def test_django_unknown_route_returns_json_not_html():

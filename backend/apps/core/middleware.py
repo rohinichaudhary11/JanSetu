@@ -1,4 +1,5 @@
 from uuid import uuid4
+from time import perf_counter
 
 
 class RequestIDMiddleware:
@@ -8,7 +9,10 @@ class RequestIDMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        request.request_id = request.headers.get("X-Request-ID") or uuid4().hex
+        started = perf_counter()
+        supplied_request_id = request.headers.get("X-Request-ID", "").strip()
+        request.request_id = supplied_request_id[:128] or uuid4().hex
         response = self.get_response(request)
         response["X-Request-ID"] = request.request_id
+        response["X-Response-Time-ms"] = f"{(perf_counter() - started) * 1000:.2f}"
         return response

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, ArrowRight, Bell, BookOpen, CheckCircle2, ChevronRight, CircleAlert, Compass, Eye, FileText, Home, LocateFixed, LogIn, LogOut, Map, Menu, MessageSquareWarning, Search, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
 import { MapView } from './MapView'
-import { apiOptions } from './api'
+import { apiOptions, apiRequest } from './api'
 import { SearchableSelect } from './SearchableSelect'
 import './jansetu.css'
 
@@ -68,7 +68,7 @@ function ExploreIndia({ go }: { go: (screen: Screen) => void }) {
   return <PageFrame eyebrow="SEE" title="Explore India reports" intro="Browse public community reports across India. Records are labelled synthetic until verified city data sources are connected."><div className="explore-toolbar"><label className="jansetu-search"><Search size={17} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search incidents, localities or cities" /></label><SearchableSelect value={state} options={locations.states} placeholder="All states" ariaLabel="Filter by state" onChange={next => { setState(next); setCity('') }} /><SearchableSelect value={city} options={cities.map(item => item.name)} placeholder="All cities" ariaLabel="Filter by city" onChange={setCity} disabled={!state} /><select value={severity} onChange={event => setSeverity(event.target.value)} aria-label="Filter by severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select><button className="jansetu-secondary" onClick={() => go('map')}><Map size={16} /> Map view</button></div>{error && <div className="jansetu-alert error"><CircleAlert size={17} />{error} Check that the API is running.</div>}{loading ? <div className="jansetu-empty"><div className="loading-orbit" /><p>Loading community reports…</p></div> : items.length ? <div className="incident-grid">{items.map(item => <IncidentCard key={item.incident_id} item={item} onView={() => setSelected(item)} />)}</div> : <div className="jansetu-empty"><Compass size={26} /><h3>No reports found</h3><p>Try another search or filter.</p></div>}{selected && <div className="incident-detail" role="dialog" aria-label="Incident details"><div><span className={`severity-pill ${selected.severity.toLowerCase()}`}>{selected.severity}</span><button className="detail-close" onClick={() => setSelected(null)} aria-label="Close incident details">×</button></div><h2>{selected.title}</h2><p>{selected.description}</p><div className="detail-grid"><span><b>Status</b>{selected.status}</span><span><b>Location</b>{selected.locality}, {selected.city}</span><span><b>Department</b>{selected.department ?? 'Not assigned'}</span><span><b>Source</b>{selected.is_synthetic ? 'Synthetic demo record' : 'Community report'}</span></div></div>}</PageFrame>
 }
 
-async function get<T>(path: string, signal?: AbortSignal): Promise<T> { const response = await fetch(`${API_URL}${path}`, apiOptions({ signal })); if (!response.ok) throw new Error('Unable to load this information right now.'); return response.json() }
+async function get<T>(path: string, signal?: AbortSignal): Promise<T> { return apiRequest<T>(path, { signal }) }
 
 export function JanSetuApp() {
   const [screen, setScreen] = useState<Screen>('home')
@@ -111,8 +111,18 @@ export function JanSetuApp() {
     observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] })
     return () => observer.disconnect()
   }, [language, screen, user])
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        go('explore')
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  })
   const go = (next: Screen) => { setScreen(next); setMobileMenu(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }
-  const logout = async () => { await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => undefined); setUser(null); go('home') }
+  const logout = async () => { await fetch(`${API_URL}/auth/logout`, apiOptions({ method: 'POST' })).catch(() => undefined); setUser(null); go('home') }
   return <div className="jansetu-app">
     <a className="skip-link" href="#jansetu-content">Skip to content</a>
     <Header user={user} screen={screen} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} go={go} onLogout={logout} onAuth={() => { setAuthMode('login'); go('auth') }} language={language} onLanguageChange={setLanguage} />
