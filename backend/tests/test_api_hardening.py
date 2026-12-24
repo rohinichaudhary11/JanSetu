@@ -125,3 +125,10 @@ def test_serializer_rejects_out_of_range_longitude():
 
     with pytest.raises(ValidationError, match="between -180 and 180"):
         serializer.validate({"longitude": 181})
+
+
+def test_serializer_rejects_confidence_above_one():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="between 0 and 1"):
+        serializer.validate({"confidence": 1.1})
