@@ -194,3 +194,10 @@ def test_serializer_normalizes_description_whitespace():
     serializer = IncidentWriteSerializer()
 
     assert serializer.validate_description("  Road blocked near school  ") == "Road blocked near school"
+
+
+def test_serializer_rejects_empty_descriptions():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="must not be empty"):
+        serializer.validate_description("   ")
