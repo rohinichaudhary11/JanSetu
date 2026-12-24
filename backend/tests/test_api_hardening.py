@@ -104,3 +104,10 @@ def test_serializer_rejects_invalid_pincode():
 
     with pytest.raises(ValidationError, match="six digits"):
         serializer.validate_pincode("1234")
+
+
+def test_serializer_rejects_unsupported_incident_category():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="not supported"):
+        serializer.validate_incident_type("Unsupported category")
