@@ -118,3 +118,10 @@ def test_serializer_rejects_out_of_range_latitude():
 
     with pytest.raises(ValidationError, match="between -90 and 90"):
         serializer.validate({"latitude": 91})
+
+
+def test_serializer_rejects_out_of_range_longitude():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="between -180 and 180"):
+        serializer.validate({"longitude": 181})
