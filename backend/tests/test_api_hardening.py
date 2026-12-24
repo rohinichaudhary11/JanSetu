@@ -97,3 +97,10 @@ def test_serializer_rejects_short_incident_titles():
 
     with pytest.raises(ValidationError, match="at least 3 characters"):
         serializer.validate_title("ab")
+
+
+def test_serializer_rejects_invalid_pincode():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="six digits"):
+        serializer.validate_pincode("1234")
