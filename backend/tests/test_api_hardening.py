@@ -153,3 +153,10 @@ def test_serializer_accepts_current_timezone_aware_report_date():
     reported_at = datetime.now(timezone.utc)
 
     assert serializer.validate_reported_at(reported_at) == reported_at
+
+
+def test_serializer_rejects_negative_rainfall_with_clear_message():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="must not be negative"):
+        serializer.validate({"rainfall_mm": -0.01})
