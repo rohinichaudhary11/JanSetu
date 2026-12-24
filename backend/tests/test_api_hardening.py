@@ -83,3 +83,9 @@ def test_distance_helper_is_symmetric():
     second = _distance_km(29.0, 77.8, 28.9845, 77.7064)
 
     assert first == second
+
+
+def test_serializer_strips_incident_title_whitespace():
+    serializer = IncidentWriteSerializer()
+
+    assert serializer.validate_title("  Broken streetlight  ") == "Broken streetlight"
