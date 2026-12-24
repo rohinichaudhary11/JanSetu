@@ -188,3 +188,9 @@ def test_distance_helper_handles_antipodal_longitude_wrap():
     distance = _distance_km(0, 179.9, 0, -179.9)
 
     assert distance < 25
+
+
+def test_serializer_normalizes_description_whitespace():
+    serializer = IncidentWriteSerializer()
+
+    assert serializer.validate_description("  Road blocked near school  ") == "Road blocked near school"
