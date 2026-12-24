@@ -166,3 +166,11 @@ def test_blank_knowledge_search_skips_semantic_backend():
     with patch("services.rag.knowledge.search_chunks") as semantic:
         assert search_knowledge("") == []
         semantic.assert_not_called()
+
+
+def test_request_id_is_generated_when_client_omits_header():
+    request = SimpleNamespace(headers={})
+    response = RequestIDMiddleware(lambda _: HttpResponse("ok"))(request)
+
+    assert len(request.request_id) == 32
+    assert response["X-Request-ID"] == request.request_id
