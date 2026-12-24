@@ -89,3 +89,10 @@ def test_serializer_strips_incident_title_whitespace():
     serializer = IncidentWriteSerializer()
 
     assert serializer.validate_title("  Broken streetlight  ") == "Broken streetlight"
+
+
+def test_serializer_rejects_short_incident_titles():
+    serializer = IncidentWriteSerializer()
+
+    with pytest.raises(ValidationError, match="at least 3 characters"):
+        serializer.validate_title("ab")
