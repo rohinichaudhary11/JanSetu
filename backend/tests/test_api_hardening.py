@@ -182,3 +182,9 @@ def test_request_id_trims_client_whitespace():
 
     assert request.request_id == "trace-42"
     assert response["X-Request-ID"] == "trace-42"
+
+
+def test_distance_helper_handles_antipodal_longitude_wrap():
+    distance = _distance_km(0, 179.9, 0, -179.9)
+
+    assert distance < 25
