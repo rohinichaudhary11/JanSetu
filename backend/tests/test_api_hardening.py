@@ -174,3 +174,11 @@ def test_request_id_is_generated_when_client_omits_header():
 
     assert len(request.request_id) == 32
     assert response["X-Request-ID"] == request.request_id
+
+
+def test_request_id_trims_client_whitespace():
+    request = SimpleNamespace(headers={"X-Request-ID": "  trace-42  "})
+    response = RequestIDMiddleware(lambda _: HttpResponse("ok"))(request)
+
+    assert request.request_id == "trace-42"
+    assert response["X-Request-ID"] == "trace-42"
