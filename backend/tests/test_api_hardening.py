@@ -76,3 +76,10 @@ def test_request_id_is_bounded_before_returning_to_clients():
 
 def test_distance_helper_returns_zero_for_same_coordinates():
     assert _distance_km(28.9845, 77.7064, 28.9845, 77.7064) == 0
+
+
+def test_distance_helper_is_symmetric():
+    first = _distance_km(28.9845, 77.7064, 29.0, 77.8)
+    second = _distance_km(29.0, 77.8, 28.9845, 77.7064)
+
+    assert first == second
