@@ -201,3 +201,9 @@ def test_serializer_rejects_empty_descriptions():
 
     with pytest.raises(ValidationError, match="must not be empty"):
         serializer.validate_description("   ")
+
+
+def test_serializer_accepts_zero_rainfall():
+    serializer = IncidentWriteSerializer()
+
+    assert serializer.validate({"rainfall_mm": 0})["rainfall_mm"] == 0
