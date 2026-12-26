@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from argon2.exceptions import InvalidHashError, VerificationError
 from django.conf import settings
 from django.db import IntegrityError, transaction
 
@@ -22,7 +22,7 @@ def hash_password(password):
 def verify_password(password, password_hash):
     try:
         return password_hasher.verify(password_hash, password)
-    except VerifyMismatchError:
+    except (VerificationError, InvalidHashError):
         return False
 
 
