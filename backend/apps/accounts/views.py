@@ -258,6 +258,8 @@ class InvitationRevokeView(APIView):
         invitation = Invitation.objects.filter(id=invitation_id).first()
         if invitation is None:
             return Response({"detail": "Invitation not found"}, status=404)
+        if invitation.used_at:
+            return Response({"detail": "Invitation has already been used"}, status=409)
         invitation.revoked_at = datetime.now(timezone.utc)
         invitation.save(update_fields=["revoked_at"])
         audit(request.user, "invitation_revoked", f"invitation:{invitation.id}", request)

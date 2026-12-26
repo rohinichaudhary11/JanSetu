@@ -47,3 +47,17 @@ def test_password_reset_revokes_existing_sessions():
     assert response.status_code == 200
     sessions.filter.assert_called_once_with(user=record.user, revoked_at__isnull=True)
     sessions.filter.return_value.update.assert_called_once()
+
+
+def test_used_invitation_cannot_be_revoked():
+    from apps.accounts.views import InvitationRevokeView
+
+    invitation = MagicMock(used_at=datetime.now(timezone.utc))
+    request = APIRequestFactory().post("/api/v1/invitations/abc/revoke")
+    force_authenticate(request, user=make_user("Super Admin"))
+    with patch("apps.accounts.views.Invitation.objects") as invitations, patch("apps.accounts.views.audit"):
+        invitations.filter.return_value.first.return_value = invitation
+        response = InvitationRevokeView.as_view()(request, invitation_id="abc")
+
+    assert response.status_code == 409
+    invitation.save.assert_not_called()
