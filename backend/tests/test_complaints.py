@@ -1,0 +1,36 @@
+import os
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+import django
+
+django.setup()
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APIRequestFactory, force_authenticate
+
+
+def make_user(role):
+    return SimpleNamespace(id="user-1", is_authenticated=True, account_status="active", role_id="r1", role=SimpleNamespace(role_name=role))
+
+
+def _submit(data):
+    from apps.reports.views import ComplaintListCreateView
+
+    request = APIRequestFactory().post("/api/v1/complaints", data, format="multipart")
+    force_authenticate(request, user=make_user("Citizen"))
+    with patch("apps.reports.views.Complaint.objects") as complaints, patch("apps.reports.views.ComplaintSerializer") as serializer:
+        serializer.return_value.data = {}
+        response = ComplaintListCreateView.as_view()(request)
+    return response, complaints
+
+
+def test_rejected_photograph_does_not_leave_an_orphan_complaint():
+    photo = SimpleUploadedFile("notes.gif", b"GIF89a", content_type="image/gif")
+    response, complaints = _submit({"category": "Road Damage", "description": "Large pothole near the market", "photograph": photo})
+
+    assert response.status_code == 415
+    complaints.create.assert_not_called()

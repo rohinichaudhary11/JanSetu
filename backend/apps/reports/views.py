@@ -35,7 +35,6 @@ class ComplaintListCreateView(APIView):
         description = str(request.data.get("description", "")).strip()
         if not category or len(description) < 10:
             return Response({"detail": "Category and a meaningful description are required"}, status=422)
-        complaint = Complaint.objects.create(id=str(uuid4()), complaint_number=f"NP-C-{uuid4().hex[:10].upper()}", citizen=request.user, category=category, description=description, latitude=request.data.get("latitude") or None, longitude=request.data.get("longitude") or None)
         photograph = request.FILES.get("photograph")
         if photograph:
             if photograph.content_type not in ALLOWED_TYPES:
@@ -43,6 +42,8 @@ class ComplaintListCreateView(APIView):
             content = photograph.read(MAX_FILE_BYTES + 1)
             if len(content) > MAX_FILE_BYTES:
                 return Response({"detail": "Photograph must be 5 MB or smaller"}, status=413)
+        complaint = Complaint.objects.create(id=str(uuid4()), complaint_number=f"NP-C-{uuid4().hex[:10].upper()}", citizen=request.user, category=category, description=description, latitude=request.data.get("latitude") or None, longitude=request.data.get("longitude") or None)
+        if photograph:
             folder = Path(settings.UPLOAD_DIR) / "complaints"
             folder.mkdir(parents=True, exist_ok=True)
             stored = folder / f"{complaint.id}-{uuid4().hex}{Path(photograph.name).suffix.lower()}"
