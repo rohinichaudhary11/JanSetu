@@ -56,3 +56,20 @@ def test_overlong_complaint_category_is_rejected():
 
     assert response.status_code == 422
     complaints.create.assert_not_called()
+
+
+def _change_status(body):
+    from apps.reports.views import ComplaintStatusView
+
+    item = MagicMock(internal_remarks="Crew dispatched", updated_at=None)
+    request = APIRequestFactory().patch("/api/v1/complaints/c1/status", body, format="json")
+    force_authenticate(request, user=make_user("Ward Officer"))
+    with patch("apps.reports.views.Complaint.objects") as complaints, patch("apps.reports.views.ComplaintSerializer") as serializer:
+        serializer.return_value.data = {}
+        complaints.filter.return_value.first.return_value = item
+        assert ComplaintStatusView.as_view()(request, complaint_id="c1").status_code == 200
+    return item
+
+
+def test_status_change_keeps_remarks_when_none_are_sent():
+    assert _change_status({"status": "Resolved"}).internal_remarks == "Crew dispatched"

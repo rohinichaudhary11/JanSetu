@@ -95,6 +95,6 @@ class ComplaintStatusView(APIView):
         serializer = ComplaintStatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         item.status = serializer.validated_data["status"]
-        item.internal_remarks = serializer.validated_data.get("internal_remarks")
+        item.internal_remarks = serializer.validated_data.get("internal_remarks", item.internal_remarks)
         item.save(update_fields=["status", "internal_remarks", "updated_at"])
         return Response(ComplaintSerializer(item).data)
