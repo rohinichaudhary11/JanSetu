@@ -21,3 +21,20 @@ def test_approval_decision_accepts_an_empty_note():
     from apps.ai_assistant.serializers import ApprovalDecisionSerializer
 
     assert ApprovalDecisionSerializer(data={"approved": True, "note": ""}).is_valid()
+
+
+def _portal(body):
+    from apps.ai_assistant.rpa_views import PortalActionCreateView
+
+    request = APIRequestFactory().post("/api/v1/portal/actions", body, format="json")
+    with patch("apps.ai_assistant.rpa_views.create_portal_action") as create:
+        create.return_value = SimpleNamespace(id="1", incident_id="INC-1", action_type="a", portal_reference="MP-1", status="submitted", payload={}, created_at=None)
+        response = PortalActionCreateView.as_view()(request)
+    return response, create
+
+
+def test_portal_action_rejects_non_object_payload():
+    response, create = _portal({"incident_id": "INC-1", "payload": ["not", "an", "object"]})
+
+    assert response.status_code == 422
+    create.assert_not_called()
