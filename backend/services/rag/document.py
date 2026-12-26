@@ -13,11 +13,17 @@ def extract_upload(filename: str, payload: bytes) -> tuple[str, list[tuple[int |
     if suffix == ".pdf":
         import fitz
 
-        pdf = fitz.open(stream=payload, filetype="pdf")
-        pages = [(index + 1, page.get_text()) for index, page in enumerate(pdf)]
+        try:
+            pdf = fitz.open(stream=payload, filetype="pdf")
+            pages = [(index + 1, page.get_text()) for index, page in enumerate(pdf)]
+        except Exception as error:
+            raise ValueError("The PDF could not be read; the file may be corrupt") from error
         return "\n".join(text for _, text in pages), pages
     if suffix == ".docx":
-        document = DocxDocument(BytesIO(payload))
+        try:
+            document = DocxDocument(BytesIO(payload))
+        except Exception as error:
+            raise ValueError("The DOCX could not be read; the file may be corrupt") from error
         content = "\n".join(paragraph.text for paragraph in document.paragraphs if paragraph.text.strip())
         return content, [(None, content)]
     raise ValueError("Supported document types are PDF, DOCX, and TXT")
