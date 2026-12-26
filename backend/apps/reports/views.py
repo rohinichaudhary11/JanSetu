@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from math import isfinite
 from pathlib import Path
 from uuid import uuid4
@@ -96,5 +97,6 @@ class ComplaintStatusView(APIView):
         serializer.is_valid(raise_exception=True)
         item.status = serializer.validated_data["status"]
         item.internal_remarks = serializer.validated_data.get("internal_remarks", item.internal_remarks)
+        item.updated_at = datetime.now(timezone.utc)
         item.save(update_fields=["status", "internal_remarks", "updated_at"])
         return Response(ComplaintSerializer(item).data)

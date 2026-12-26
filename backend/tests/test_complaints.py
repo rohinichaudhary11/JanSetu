@@ -73,3 +73,7 @@ def _change_status(body):
 
 def test_status_change_keeps_remarks_when_none_are_sent():
     assert _change_status({"status": "Resolved"}).internal_remarks == "Crew dispatched"
+
+
+def test_status_change_stamps_updated_at():
+    assert isinstance(_change_status({"status": "Assigned"}).updated_at, datetime)
