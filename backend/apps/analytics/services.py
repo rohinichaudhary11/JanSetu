@@ -26,12 +26,18 @@ def heatmap(city="Meerut"):
     return sorted(grouped.values(), key=lambda item: (-item["incident_count"], item["locality"]))
 
 
+def _csv_safe(value):
+    """Prefix text that spreadsheet applications would evaluate as a formula."""
+    text = str(value)
+    return f"'{text}" if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
 def csv_export(city="Meerut"):
     stream = io.StringIO()
     writer = csv.writer(stream)
     writer.writerow(["incident_id", "title", "type", "locality", "severity", "status", "department", "reported_at"])
     for row in Incident.objects.filter(city=city).order_by("-reported_at"):
-        writer.writerow([row.incident_id, row.title, row.incident_type, row.locality, row.severity, row.status, row.department, row.reported_at.isoformat()])
+        writer.writerow([_csv_safe(value) for value in (row.incident_id, row.title, row.incident_type, row.locality, row.severity, row.status, row.department, row.reported_at.isoformat())])
     return stream.getvalue()
 
 
