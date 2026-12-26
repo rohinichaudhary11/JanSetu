@@ -38,3 +38,11 @@ def test_portal_action_rejects_non_object_payload():
 
     assert response.status_code == 422
     create.assert_not_called()
+
+
+def test_portal_action_rejects_blank_or_overlong_action_type():
+    for action_type in ("   ", "x" * 81, None):
+        response, create = _portal({"incident_id": "INC-1", "action_type": action_type})
+
+        assert response.status_code == 422
+        create.assert_not_called()
