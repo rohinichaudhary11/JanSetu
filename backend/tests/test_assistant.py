@@ -46,3 +46,12 @@ def test_portal_action_rejects_blank_or_overlong_action_type():
 
         assert response.status_code == 422
         create.assert_not_called()
+
+
+def test_payload_cannot_override_the_incident_reference():
+    from services.rpa.portal import create_portal_action
+
+    with patch("services.rpa.portal.Incident.objects"), patch("services.rpa.portal.PortalAction.objects") as actions:
+        create_portal_action("INC-1", "create-work-order", {"incident": "INC-999"})
+
+    assert actions.create.call_args.kwargs["payload"]["incident"] == "INC-1"
