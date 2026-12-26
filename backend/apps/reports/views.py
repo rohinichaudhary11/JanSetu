@@ -1,3 +1,4 @@
+from math import isfinite
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,6 +15,15 @@ from .serializers import ComplaintSerializer, ComplaintStatusSerializer
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_FILE_BYTES = 5 * 1024 * 1024
 ADMIN_ROLES = {"Super Admin", "Municipal Admin", "Ward Officer"}
+
+
+def _coordinate(value, limit):
+    if value is None or value == "":
+        return None
+    number = float(value)
+    if not isfinite(number) or abs(number) > limit:
+        raise ValueError("Coordinate is outside the allowed range")
+    return number
 
 
 class ComplaintListCreateView(APIView):
@@ -35,6 +45,11 @@ class ComplaintListCreateView(APIView):
         description = str(request.data.get("description", "")).strip()
         if not category or len(description) < 10:
             return Response({"detail": "Category and a meaningful description are required"}, status=422)
+        try:
+            latitude = _coordinate(request.data.get("latitude"), 90)
+            longitude = _coordinate(request.data.get("longitude"), 180)
+        except (TypeError, ValueError):
+            return Response({"detail": "latitude and longitude must be valid coordinates"}, status=422)
         photograph = request.FILES.get("photograph")
         if photograph:
             if photograph.content_type not in ALLOWED_TYPES:
@@ -42,7 +57,7 @@ class ComplaintListCreateView(APIView):
             content = photograph.read(MAX_FILE_BYTES + 1)
             if len(content) > MAX_FILE_BYTES:
                 return Response({"detail": "Photograph must be 5 MB or smaller"}, status=413)
-        complaint = Complaint.objects.create(id=str(uuid4()), complaint_number=f"NP-C-{uuid4().hex[:10].upper()}", citizen=request.user, category=category, description=description, latitude=request.data.get("latitude") or None, longitude=request.data.get("longitude") or None)
+        complaint = Complaint.objects.create(id=str(uuid4()), complaint_number=f"NP-C-{uuid4().hex[:10].upper()}", citizen=request.user, category=category, description=description, latitude=latitude, longitude=longitude)
         if photograph:
             folder = Path(settings.UPLOAD_DIR) / "complaints"
             folder.mkdir(parents=True, exist_ok=True)

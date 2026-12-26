@@ -34,3 +34,18 @@ def test_rejected_photograph_does_not_leave_an_orphan_complaint():
 
     assert response.status_code == 415
     complaints.create.assert_not_called()
+
+
+def test_invalid_complaint_coordinates_are_rejected():
+    for latitude in ("north", "nan", "91"):
+        response, complaints = _submit({"category": "Road Damage", "description": "Large pothole near the market", "latitude": latitude})
+
+        assert response.status_code == 422
+        complaints.create.assert_not_called()
+
+
+def test_zero_coordinates_are_preserved():
+    response, complaints = _submit({"category": "Road Damage", "description": "Large pothole near the market", "latitude": "0", "longitude": "0"})
+
+    assert response.status_code == 201
+    assert complaints.create.call_args.kwargs["latitude"] == 0
