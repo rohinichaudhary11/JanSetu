@@ -316,5 +316,6 @@ class ResetPasswordView(APIView):
         record.user.save(update_fields=["password_hash", "updated_at"])
         record.used_at = datetime.now(timezone.utc)
         record.save(update_fields=["used_at"])
+        RefreshToken.objects.filter(user=record.user, revoked_at__isnull=True).update(revoked_at=record.used_at)
         audit(record.user, "password_reset_completed", "password", request)
         return Response({"message": "Password updated successfully."})

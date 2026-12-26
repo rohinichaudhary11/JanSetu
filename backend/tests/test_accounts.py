@@ -32,3 +32,18 @@ def test_user_list_rejects_negative_offset():
         response = UserListView.as_view()(request)
 
     assert response.status_code == 422
+
+
+def test_password_reset_revokes_existing_sessions():
+    from apps.accounts.views import ResetPasswordView
+
+    record = MagicMock(expires_at=datetime.now(timezone.utc) + timedelta(minutes=5))
+    body = {"token": "t" * 32, "password": "new-password-1", "confirm_password": "new-password-1"}
+    request = APIRequestFactory().post("/api/v1/auth/reset-password", body, format="json")
+    with patch("apps.accounts.views.PasswordResetToken.objects") as tokens, patch("apps.accounts.views.RefreshToken.objects") as sessions, patch("apps.accounts.views.audit"):
+        tokens.select_related.return_value.filter.return_value.first.return_value = record
+        response = ResetPasswordView.as_view()(request)
+
+    assert response.status_code == 200
+    sessions.filter.assert_called_once_with(user=record.user, revoked_at__isnull=True)
+    sessions.filter.return_value.update.assert_called_once()
