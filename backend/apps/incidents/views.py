@@ -108,7 +108,10 @@ class MapIncidentsView(IncidentListView):
             else:
                 rows = list(query)
                 rows = [row for row in rows if _distance_km(latitude, longitude, row.latitude, row.longitude) <= radius]
-                return _paginate_rows(rows, request)
+                try:
+                    return _paginate_rows(rows, request)
+                except ValueError as error:
+                    return Response({"detail": str(error)}, status=422)
         try:
             return Response(paginated_response(query, request))
         except ValueError as error:
