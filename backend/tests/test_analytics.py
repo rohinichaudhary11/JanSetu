@@ -27,3 +27,13 @@ def test_csv_export_neutralises_formulas():
 
     assert "'=HYPERLINK" in output
     assert "'@home" in output
+
+
+def test_export_filename_is_sanitised():
+    from apps.analytics.views import CSVView
+
+    request = APIRequestFactory().get("/api/v1/export", {"city": "New Delhi\r\n;x=1"})
+    with patch("apps.analytics.views.csv_export", return_value=""):
+        response = CSVView.as_view()(request)
+
+    assert response["Content-Disposition"] == "attachment; filename=jansetu-new-delhi-x-1-incidents.csv"

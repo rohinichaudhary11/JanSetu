@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -7,6 +8,10 @@ from rest_framework.views import APIView
 
 from .services import csv_export, data_sources, heatmap, impact_network, pdf_report, source_logs, summary, trends
 from .serializers import DataSourceSerializer, DataSyncLogSerializer
+
+
+def _filename_slug(city):
+    return re.sub(r"[^a-z0-9]+", "-", city.lower()).strip("-") or "city"
 
 
 class SummaryView(APIView):
@@ -33,13 +38,13 @@ class TrendsView(APIView):
 class CSVView(APIView):
     def get(self, request):
         city = request.query_params.get("city", "Meerut")
-        return HttpResponse(csv_export(city), content_type="text/csv", headers={"Content-Disposition": f"attachment; filename=jansetu-{city.lower()}-incidents.csv"})
+        return HttpResponse(csv_export(city), content_type="text/csv", headers={"Content-Disposition": f"attachment; filename=jansetu-{_filename_slug(city)}-incidents.csv"})
 
 
 class PDFView(APIView):
     def get(self, request):
         city = request.query_params.get("city", "Meerut")
-        return HttpResponse(pdf_report(city), content_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=jansetu-{city.lower()}-report.pdf"})
+        return HttpResponse(pdf_report(city), content_type="application/pdf", headers={"Content-Disposition": f"attachment; filename=jansetu-{_filename_slug(city)}-report.pdf"})
 
 
 class ImpactNetworkView(APIView):
