@@ -106,8 +106,9 @@ class MapIncidentsView(IncidentListView):
                 point = Point(longitude, latitude, srid=4326)
                 query = query.filter(location__distance_lte=(point, radius * 1000)).annotate(distance=Distance("location", point)).order_by("distance", "-reported_at", "-id")
             else:
-                rows = list(query)
-                rows = [row for row in rows if _distance_km(latitude, longitude, row.latitude, row.longitude) <= radius]
+                rows = sorted(query, key=lambda row: (row.reported_at, row.id), reverse=True)
+                distances = {row.id: _distance_km(latitude, longitude, row.latitude, row.longitude) for row in rows}
+                rows = sorted((row for row in rows if distances[row.id] <= radius), key=lambda row: distances[row.id])
                 try:
                     return _paginate_rows(rows, request)
                 except ValueError as error:
