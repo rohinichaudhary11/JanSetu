@@ -37,3 +37,14 @@ def test_export_filename_is_sanitised():
         response = CSVView.as_view()(request)
 
     assert response["Content-Disposition"] == "attachment; filename=jansetu-new-delhi-x-1-incidents.csv"
+
+
+def test_trends_cutoff_starts_at_midnight():
+    from apps.analytics.services import trends
+
+    with patch("apps.analytics.services.Incident.objects") as incidents:
+        incidents.filter.return_value = []
+        trends("Meerut", 7)
+
+    cutoff = incidents.filter.call_args.kwargs["reported_at__gte"]
+    assert (cutoff.hour, cutoff.minute, cutoff.second, cutoff.microsecond) == (0, 0, 0, 0)
