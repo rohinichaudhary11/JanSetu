@@ -153,6 +153,8 @@ class UserListView(APIView):
             offset = int(request.query_params.get("offset", "0"))
         except ValueError:
             return Response({"detail": "limit and offset must be integers"}, status=422)
+        if limit < 1 or offset < 0:
+            return Response({"detail": "limit must be positive and offset must not be negative"}, status=422)
         return Response(UserReadSerializer(query[offset:offset + limit], many=True).data)
 
     def post(self, request):
