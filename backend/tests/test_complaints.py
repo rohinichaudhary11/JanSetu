@@ -49,3 +49,10 @@ def test_zero_coordinates_are_preserved():
 
     assert response.status_code == 201
     assert complaints.create.call_args.kwargs["latitude"] == 0
+
+
+def test_overlong_complaint_category_is_rejected():
+    response, complaints = _submit({"category": "x" * 81, "description": "Large pothole near the market"})
+
+    assert response.status_code == 422
+    complaints.create.assert_not_called()

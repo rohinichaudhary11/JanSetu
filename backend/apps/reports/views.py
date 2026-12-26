@@ -45,6 +45,8 @@ class ComplaintListCreateView(APIView):
         description = str(request.data.get("description", "")).strip()
         if not category or len(description) < 10:
             return Response({"detail": "Category and a meaningful description are required"}, status=422)
+        if len(category) > 80:
+            return Response({"detail": "Category must be 80 characters or fewer"}, status=422)
         try:
             latitude = _coordinate(request.data.get("latitude"), 90)
             longitude = _coordinate(request.data.get("longitude"), 180)
