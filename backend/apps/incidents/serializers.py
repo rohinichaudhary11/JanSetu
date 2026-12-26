@@ -84,7 +84,7 @@ class IncidentWriteSerializer(serializers.ModelSerializer):
         return value
 
     def validate_pincode(self, value):
-        if not value.isdigit() or len(value) != 6:
+        if not value.isascii() or not value.isdigit() or len(value) != 6:
             raise serializers.ValidationError("pincode must contain six digits")
         return value
 
