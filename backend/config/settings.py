@@ -1,7 +1,7 @@
 """Environment-based Django settings for JanSetu."""
 
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse
 import os
 
 from dotenv import load_dotenv
@@ -48,8 +48,8 @@ def database_config() -> dict[str, object]:
     return {
         "ENGINE": "django.contrib.gis.db.backends.postgis" if USE_GEODJANGO else "django.db.backends.postgresql",
         "NAME": parsed.path.lstrip("/"),
-        "USER": parsed.username or "",
-        "PASSWORD": parsed.password or "",
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
         "HOST": parsed.hostname or "localhost",
         "PORT": str(parsed.port or 5432),
         "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "60")),
