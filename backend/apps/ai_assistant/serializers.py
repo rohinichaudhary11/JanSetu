@@ -12,7 +12,7 @@ class AgentRunRequestSerializer(serializers.Serializer):
 class ApprovalDecisionSerializer(serializers.Serializer):
     approved = serializers.BooleanField()
     decided_by = serializers.CharField(default="operator", min_length=2, max_length=80)
-    note = serializers.CharField(default="", max_length=500)
+    note = serializers.CharField(default="", allow_blank=True, max_length=500)
 
 
 class AgentRunSerializer(serializers.ModelSerializer):
