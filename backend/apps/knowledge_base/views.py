@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from services.rag.knowledge import delete_document, ingest_document, reindex_document, search_knowledge
 
 from .models import KnowledgeDocument
-from .serializers import KnowledgeDocumentCreateSerializer, KnowledgeDocumentSerializer, KnowledgeSearchSerializer
+from .serializers import KnowledgeDocumentCreateSerializer, KnowledgeDocumentSerializer, KnowledgeSearchSerializer, KnowledgeUploadMetadataSerializer
 
 
 class KnowledgeDocumentCreateView(APIView):
@@ -27,6 +27,9 @@ class KnowledgeUploadView(APIView):
             return Response({"detail": "A filename is required"}, status=400)
         if upload.size > 10 * 1024 * 1024:
             return Response({"detail": "Document exceeds the 10 MB limit"}, status=413)
+        metadata = KnowledgeUploadMetadataSerializer(data=request.data)
+        metadata.is_valid(raise_exception=True)
+        details = metadata.validated_data
         try:
             from services.rag.document import extract_upload
 
@@ -35,7 +38,7 @@ class KnowledgeUploadView(APIView):
             return Response({"detail": str(error)}, status=400)
         if len(content.strip()) < 20:
             return Response({"detail": "Document contains insufficient readable text"}, status=400)
-        document = ingest_document(Path(upload.name).stem, request.data.get("organisation", "Uploaded source"), request.data.get("category", "Reference document"), content, request.data.get("source_url"), request.data.get("verification_status", "Unverified"), page_chunks)
+        document = ingest_document(Path(upload.name).stem[:180], details["organisation"], details["category"], content, details.get("source_url"), details["verification_status"], page_chunks)
         return Response(KnowledgeDocumentSerializer(document).data, status=201)
 
 

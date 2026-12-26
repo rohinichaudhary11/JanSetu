@@ -19,6 +19,13 @@ class KnowledgeDocumentCreateSerializer(serializers.Serializer):
     verification_status = serializers.CharField(default="Unverified", max_length=30)
 
 
+class KnowledgeUploadMetadataSerializer(serializers.Serializer):
+    organisation = serializers.CharField(default="Uploaded source", max_length=120)
+    category = serializers.CharField(default="Reference document", max_length=80)
+    source_url = serializers.URLField(required=False, allow_null=True, allow_blank=True)
+    verification_status = serializers.CharField(default="Unverified", max_length=30)
+
+
 class KnowledgeSearchSerializer(serializers.Serializer):
     query = serializers.CharField(min_length=3)
     limit = serializers.IntegerField(default=5, min_value=1, max_value=10)
