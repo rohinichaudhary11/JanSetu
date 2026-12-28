@@ -12,8 +12,6 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def env(name: str, default: str = "") -> str:
-    import os
-
     return os.getenv(name, default)
 
 
