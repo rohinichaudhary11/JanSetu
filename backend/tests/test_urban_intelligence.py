@@ -74,3 +74,17 @@ def test_risk_factors_sum_to_the_score_and_unknown_severity_defaults_low():
 
     assert result["risk_score"] == 0.11
     assert round(sum(factor["contribution"] for factor in result["factors"]), 4) == result["risk_score"]
+
+
+def test_distance_km_is_zero_for_identical_points_and_symmetric():
+    from services.ml.duplicate_detection import distance_km
+
+    assert distance_km(28.98, 77.7, 28.98, 77.7) == 0
+    assert round(distance_km(28.98, 77.7, 29.0, 77.75), 6) == round(distance_km(29.0, 77.75, 28.98, 77.7), 6)
+    assert 110 < distance_km(0, 0, 1, 0) < 112
+
+
+def test_duplicate_candidates_with_non_positive_limit_returns_nothing():
+    incident = SimpleNamespace(id="new")
+
+    assert duplicate_candidates(incident, limit=0) == []
