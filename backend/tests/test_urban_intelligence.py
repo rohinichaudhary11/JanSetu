@@ -1,6 +1,13 @@
+import os
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+import django
+
+django.setup()
 
 from services.ml.anomaly import anomaly_summary
 from services.ml.duplicate_detection import duplicate_candidates
