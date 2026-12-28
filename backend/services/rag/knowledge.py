@@ -1,4 +1,5 @@
 from hashlib import sha256
+from uuid import uuid4
 import logging
 
 from django.db import transaction
@@ -21,8 +22,8 @@ def ingest_document(title, organisation, category, content, source_url=None, ver
         words = content.split()
         page_chunks = [(None, " ".join(words[index:index + 140])) for index in range(0, len(words), 120)]
     with transaction.atomic():
-        document = KnowledgeDocument.objects.create(id=str(__import__("uuid").uuid4()), title=title, organisation=organisation, category=category, source_url=source_url, verification_status=verification_status, content_hash=content_hash, is_synthetic=False)
-        chunks = [KnowledgeChunk.objects.create(id=str(__import__("uuid").uuid4()), document=document, chunk_index=index, content=chunk, page_number=page) for index, (page, chunk) in enumerate(page_chunks) if chunk.strip()]
+        document = KnowledgeDocument.objects.create(id=str(uuid4()), title=title, organisation=organisation, category=category, source_url=source_url, verification_status=verification_status, content_hash=content_hash, is_synthetic=False)
+        chunks = [KnowledgeChunk.objects.create(id=str(uuid4()), document=document, chunk_index=index, content=chunk, page_number=page) for index, (page, chunk) in enumerate(page_chunks) if chunk.strip()]
     try:
         index_chunks(str(document.id), [_payload(document, row) for row in chunks])
     except Exception as error:
