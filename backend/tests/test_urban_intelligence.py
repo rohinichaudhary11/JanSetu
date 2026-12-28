@@ -56,3 +56,21 @@ def test_anomaly_summary_fills_missing_calendar_days_and_marks_method():
 def test_anomaly_summary_returns_empty_for_city_without_incidents():
     with patch("services.ml.anomaly.Incident.objects", SimpleNamespace(filter=lambda **_: [])):
         assert anomaly_summary("Empty city") == []
+
+
+def test_risk_category_thresholds():
+    def category(severity, rainfall_mm=0, locality_count=0):
+        return risk_assessment(SimpleNamespace(severity=severity, rainfall_mm=rainfall_mm, is_synthetic=False), locality_count)["risk_category"]
+
+    assert category("Low") == "Low"
+    assert category("Medium") == "Low"
+    assert category("Medium", 50, 50) == "Moderate"
+    assert category("High", 60, 50) == "High"
+    assert category("Critical", 100, 100) == "Critical"
+
+
+def test_risk_factors_sum_to_the_score_and_unknown_severity_defaults_low():
+    result = risk_assessment(SimpleNamespace(severity="Unrecognised", rainfall_mm=None, is_synthetic=False), 0)
+
+    assert result["risk_score"] == 0.11
+    assert round(sum(factor["contribution"] for factor in result["factors"]), 4) == result["risk_score"]
