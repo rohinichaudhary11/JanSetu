@@ -37,3 +37,14 @@ def test_radius_search_returns_nearest_incidents_first():
     response = _map({"latitude": "28.9", "longitude": "77.7"}, [row("far", 29.0), row("near", 28.901)])
 
     assert response.data["items"] == ["near", "far"]
+
+
+def test_pagination_params_defaults_and_limits():
+    import pytest
+    from apps.incidents.views import _pagination_params
+
+    assert _pagination_params(SimpleNamespace(query_params={})) == (1, 25)
+    assert _pagination_params(SimpleNamespace(query_params={"page": "3", "page_size": "500"})) == (3, 500)
+    for params in ({"page": "0"}, {"page_size": "0"}, {"page_size": "501"}, {"page": "x"}):
+        with pytest.raises(ValueError):
+            _pagination_params(SimpleNamespace(query_params=params))
