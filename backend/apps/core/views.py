@@ -1,11 +1,12 @@
-from django.db import connection
-from django.conf import settings
-from django.utils.timezone import now
 import logging
 
-logger = logging.getLogger(__name__)
+from django.conf import settings
+from django.db import connection
+from django.utils.timezone import now
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+logger = logging.getLogger(__name__)
 
 
 class HealthView(APIView):
