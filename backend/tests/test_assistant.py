@@ -55,3 +55,27 @@ def test_payload_cannot_override_the_incident_reference():
         create_portal_action("INC-1", "create-work-order", {"incident": "INC-999"})
 
     assert actions.create.call_args.kwargs["payload"]["incident"] == "INC-1"
+
+
+def test_investigation_without_auto_approval_waits_for_a_human():
+    from services.agentic_ai import investigation
+
+    run = SimpleNamespace(output_payload={}, status="running", completed_at=None, save=MagicMock())
+    with patch.object(investigation, "Incident") as incident, patch.object(investigation, "AgentRun") as agent_run, patch.object(investigation, "ApprovalRequest") as approval, patch.object(investigation, "AgentExecutionLog"):
+        incident.objects.filter.return_value.first.return_value = None
+        agent_run.objects.create.return_value = run
+        result = investigation.start_investigation(None, auto_approve=False)
+
+    assert result.status == "awaiting_approval"
+    approval.objects.create.assert_called_once()
+    assert agent_run.objects.create.call_args.kwargs["requires_approval"] is True
+
+
+def test_decide_run_requires_a_pending_approval():
+    import pytest
+    from services.agentic_ai import investigation
+
+    with patch.object(investigation, "AgentRun") as agent_run:
+        agent_run.objects.filter.return_value.first.return_value = SimpleNamespace(approvals=SimpleNamespace(filter=lambda **_: SimpleNamespace(first=lambda: None)))
+        with pytest.raises(ValueError, match="No pending approval"):
+            investigation.decide_run("run-1", True)
