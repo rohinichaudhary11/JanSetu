@@ -207,3 +207,16 @@ def test_serializer_accepts_zero_rainfall():
     serializer = IncidentWriteSerializer()
 
     assert serializer.validate({"rainfall_mm": 0})["rainfall_mm"] == 0
+
+
+def test_database_health_reports_503_without_leaking_the_error():
+    from apps.core.views import DatabaseHealthView
+    from rest_framework.test import APIRequestFactory
+
+    request = APIRequestFactory().get("/api/v1/health/database")
+    with patch("apps.core.views.connection") as connection:
+        connection.cursor.side_effect = RuntimeError("password=secret")
+        response = DatabaseHealthView.as_view()(request)
+
+    assert response.status_code == 503
+    assert response.data == {"status": "unavailable", "service": "postgresql"}
