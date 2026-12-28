@@ -34,7 +34,7 @@ def filtered_incidents(params):
     return query
 
 
-def paginated_response(query, request):
+def _pagination_params(request):
     try:
         page_number = int(request.query_params.get("page", "1"))
         page_size = int(request.query_params.get("page_size", "25"))
@@ -42,6 +42,11 @@ def paginated_response(query, request):
         raise ValueError("page and page_size must be integers") from error
     if page_number < 1 or page_size < 1 or page_size > 500:
         raise ValueError("page and page_size are outside the allowed range")
+    return page_number, page_size
+
+
+def paginated_response(query, request):
+    page_number, page_size = _pagination_params(request)
     total = query.count()
     paginator = Paginator(query.order_by("-reported_at", "-id"), page_size)
     try:
@@ -143,12 +148,6 @@ def _distance_km(lat1, lon1, lat2, lon2):
 
 
 def _paginate_rows(rows, request):
-    try:
-        page_number = int(request.query_params.get("page", "1"))
-        page_size = int(request.query_params.get("page_size", "25"))
-    except ValueError as error:
-        raise ValueError("page and page_size must be integers") from error
-    if page_number < 1 or page_size < 1 or page_size > 500:
-        raise ValueError("page and page_size are outside the allowed range")
+    page_number, page_size = _pagination_params(request)
     start, end = (page_number - 1) * page_size, page_number * page_size
     return Response({"items": IncidentReadSerializer(rows[start:end], many=True).data, "total": len(rows), "page": page_number, "page_size": page_size, "total_pages": (len(rows) + page_size - 1) // page_size if rows else 0})
