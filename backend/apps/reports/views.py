@@ -13,7 +13,9 @@ from apps.accounts.services import role_name
 from .models import Complaint, ComplaintAttachment
 from .serializers import ComplaintSerializer, ComplaintStatusSerializer
 
-ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
+# Stored files take their extension from the validated content type, never from
+# the client-supplied filename.
+ALLOWED_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 MAX_FILE_BYTES = 5 * 1024 * 1024
 ADMIN_ROLES = {"Super Admin", "Municipal Admin", "Ward Officer"}
 
@@ -64,7 +66,7 @@ class ComplaintListCreateView(APIView):
         if photograph:
             folder = Path(settings.UPLOAD_DIR) / "complaints"
             folder.mkdir(parents=True, exist_ok=True)
-            stored = folder / f"{complaint.id}-{uuid4().hex}{Path(photograph.name).suffix.lower()}"
+            stored = folder / f"{complaint.id}-{uuid4().hex}{ALLOWED_TYPES[photograph.content_type]}"
             stored.write_bytes(content)
             ComplaintAttachment.objects.create(id=str(uuid4()), complaint=complaint, original_name=photograph.name, stored_path=str(stored), content_type=photograph.content_type, size_bytes=len(content))
         return Response(ComplaintSerializer(complaint).data, status=201)

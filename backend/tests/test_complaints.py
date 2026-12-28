@@ -77,3 +77,19 @@ def test_status_change_keeps_remarks_when_none_are_sent():
 
 def test_status_change_stamps_updated_at():
     assert isinstance(_change_status({"status": "Assigned"}).updated_at, datetime)
+
+
+def test_stored_photograph_extension_follows_content_type(tmp_path):
+    from apps.reports.views import ComplaintListCreateView
+
+    photo = SimpleUploadedFile("shell.php", b"\x89PNG\r\n", content_type="image/png")
+    request = APIRequestFactory().post("/api/v1/complaints", {"category": "Road Damage", "description": "Large pothole near the market", "photograph": photo}, format="multipart")
+    force_authenticate(request, user=make_user("Citizen"))
+    with patch("apps.reports.views.settings.UPLOAD_DIR", tmp_path), patch("apps.reports.views.Complaint.objects") as complaints, patch("apps.reports.views.ComplaintAttachment.objects") as attachments, patch("apps.reports.views.ComplaintSerializer") as serializer:
+        complaints.create.return_value = SimpleNamespace(id="complaint-1")
+        serializer.return_value.data = {}
+        response = ComplaintListCreateView.as_view()(request)
+
+    assert response.status_code == 201
+    assert attachments.create.call_args.kwargs["stored_path"].endswith(".png")
+    assert [path.suffix for path in (tmp_path / "complaints").iterdir()] == [".png"]
