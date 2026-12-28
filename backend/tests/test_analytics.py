@@ -71,3 +71,19 @@ def test_pdf_report_renders_with_type_breakdown():
     data = {"generated_at": "now", "total": 3, "by_severity": {"Low": 1, "High": 2}, "by_type": {"Other": 1, "Tree Fall": 2}}
     with patch.object(services, "summary", return_value=data):
         assert services.pdf_report("Meerut").startswith(b"%PDF")
+
+
+def test_csv_safe_only_prefixes_formula_triggers():
+    from apps.analytics.services import _csv_safe
+
+    for value in ("=1+1", "+1", "-1", "@SUM(A1)", "\tcmd", "\rcmd"):
+        assert _csv_safe(value) == f"'{value}"
+    assert _csv_safe("Road Damage") == "Road Damage"
+    assert _csv_safe(42) == "42"
+
+
+def test_filename_slug_falls_back_when_nothing_is_left():
+    from apps.analytics.views import _filename_slug
+
+    assert _filename_slug("Navi Mumbai") == "navi-mumbai"
+    assert _filename_slug("///") == "city"
