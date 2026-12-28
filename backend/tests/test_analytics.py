@@ -63,3 +63,11 @@ def test_data_source_test_view_records_a_sync_log():
     assert response.status_code == 201
     assert log_model.objects.create.call_args.kwargs["status"] == "ok"
     assert log_model.objects.create.call_args.kwargs["records_seen"] == 12
+
+
+def test_pdf_report_renders_with_type_breakdown():
+    from apps.analytics import services
+
+    data = {"generated_at": "now", "total": 3, "by_severity": {"Low": 1, "High": 2}, "by_type": {"Other": 1, "Tree Fall": 2}}
+    with patch.object(services, "summary", return_value=data):
+        assert services.pdf_report("Meerut").startswith(b"%PDF")

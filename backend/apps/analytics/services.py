@@ -54,6 +54,11 @@ def pdf_report(city="Meerut"):
     for key, value in data["by_severity"].items():
         y -= 18
         pdf.drawString(70, y, f"{key}: {value}")
+    y -= 30
+    pdf.drawString(50, y, "Incident types:")
+    for key, value in sorted(data["by_type"].items()):
+        y -= 18
+        pdf.drawString(70, y, f"{key}: {value}")
     pdf.showPage()
     pdf.save()
     return stream.getvalue()
