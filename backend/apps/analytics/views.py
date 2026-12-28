@@ -6,6 +6,8 @@ from django.http import HttpResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.models import DataSyncLog
+
 from .services import csv_export, data_sources, heatmap, impact_network, pdf_report, source_logs, summary, trends
 from .serializers import DataSourceSerializer, DataSyncLogSerializer
 

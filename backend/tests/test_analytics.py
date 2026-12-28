@@ -48,3 +48,18 @@ def test_trends_cutoff_starts_at_midnight():
 
     cutoff = incidents.filter.call_args.kwargs["reported_at__gte"]
     assert (cutoff.hour, cutoff.minute, cutoff.second, cutoff.microsecond) == (0, 0, 0, 0)
+
+
+def test_data_source_test_view_records_a_sync_log():
+    from apps.analytics.views import DataSourceTestView
+
+    source = SimpleNamespace(is_synthetic=True, record_count=12)
+    request = APIRequestFactory().post("/api/v1/data-sources/demo/test")
+    with patch("apps.analytics.views.source_logs", return_value=(source, [])), patch("apps.analytics.views.DataSyncLog") as log_model, patch("apps.analytics.views.DataSyncLogSerializer") as serializer:
+        log_model.objects.create.return_value = SimpleNamespace()
+        serializer.return_value.data = {"status": "ok"}
+        response = DataSourceTestView.as_view()(request, source_key="demo")
+
+    assert response.status_code == 201
+    assert log_model.objects.create.call_args.kwargs["status"] == "ok"
+    assert log_model.objects.create.call_args.kwargs["records_seen"] == 12
