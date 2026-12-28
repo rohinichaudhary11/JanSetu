@@ -21,6 +21,8 @@ def anomaly_summary(city: str = "Meerut") -> list[dict]:
         return [{"date": date, "count": by_day[date], "anomaly": False, "score": 0, "method": "Insufficient varied history; no anomaly model applied"} for date in dates]
     sample_count = len(counts)
     contamination = min(0.15, max(0.05, 1 / sample_count))
-    model = IsolationForest(contamination=contamination, n_estimators=200, random_state=20261128).fit([[count] for count in counts])
-    scores = model.decision_function([[count] for count in counts])
-    return [{"date": date, "count": counts[index], "anomaly": bool(label == -1), "score": round(float(-scores[index]), 4), "method": "Isolation Forest on daily incident counts"} for index, (date, label) in enumerate(zip(dates, model.predict([[count] for count in counts])))]
+    features = [[count] for count in counts]
+    model = IsolationForest(contamination=contamination, n_estimators=200, random_state=20261128).fit(features)
+    scores = model.decision_function(features)
+    labels = model.predict(features)
+    return [{"date": date, "count": counts[index], "anomaly": bool(label == -1), "score": round(float(-scores[index]), 4), "method": "Isolation Forest on daily incident counts"} for index, (date, label) in enumerate(zip(dates, labels))]
