@@ -60,9 +60,12 @@ def pdf_report(city="Meerut"):
 
 
 def trends(city="Meerut", days=7):
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    cutoff = (now - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
     counts = Counter(row.reported_at.date().isoformat() for row in Incident.objects.filter(city=city, reported_at__gte=cutoff))
-    return [{"date": (datetime.now(timezone.utc).date() - timedelta(days=offset)).isoformat(), "count": counts[(datetime.now(timezone.utc).date() - timedelta(days=offset)).isoformat()]} for offset in reversed(range(days))]
+    dates = [(today - timedelta(days=offset)).isoformat() for offset in reversed(range(days))]
+    return [{"date": date, "count": counts[date]} for date in dates]
 
 
 def impact_network(city="Meerut", incident_id=None):
