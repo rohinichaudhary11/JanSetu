@@ -51,9 +51,10 @@ class PDFView(APIView):
 
 class ImpactNetworkView(APIView):
     def get(self, request, incident_id=None):
-        if incident_id and not impact_network(request.query_params.get("city", "Meerut"), incident_id)["nodes"]:
+        graph = impact_network(request.query_params.get("city", "Meerut"), incident_id)
+        if incident_id and not graph["nodes"]:
             return Response({"detail": "Incident not found"}, status=404)
-        return Response(impact_network(request.query_params.get("city", "Meerut"), incident_id))
+        return Response(graph)
 
 
 class DataSourceListView(APIView):
