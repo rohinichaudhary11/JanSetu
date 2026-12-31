@@ -4,6 +4,7 @@ from .models import Role, User
 
 
 class RegisterSerializer(serializers.Serializer):
+    """Validate the fields submitted when an account is registered."""
     full_name = serializers.CharField(min_length=2, max_length=160)
     email = serializers.EmailField(max_length=255)
     phone = serializers.CharField(max_length=30, required=False, allow_null=True, allow_blank=True)
