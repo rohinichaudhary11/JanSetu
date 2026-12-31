@@ -34,6 +34,7 @@ class RolePermission(models.Model):
 
 
 class User(models.Model):
+    """Application account, linked to a single role."""
     id = models.CharField(max_length=36, primary_key=True)
     full_name = models.CharField(max_length=160)
     email = models.EmailField(max_length=255, unique=True)
