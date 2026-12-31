@@ -93,6 +93,7 @@ class IncidentLocationsView(APIView):
 
 class MapIncidentsView(IncidentListView):
     def get(self, request):
+        """Return map points, requiring latitude and longitude to be given together."""
         latitude = request.query_params.get("latitude")
         longitude = request.query_params.get("longitude")
         if (latitude is None) != (longitude is None):
