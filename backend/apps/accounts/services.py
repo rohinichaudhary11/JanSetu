@@ -35,6 +35,7 @@ def role_name(user):
 
 
 def create_user(*, full_name, email, password, role="Citizen", phone=None, account_status=None):
+    """Create an account after normalising the email and checking the role."""
     email = email.strip().lower()
     if role not in ROLE_NAMES:
         raise ValueError("Unknown role")
