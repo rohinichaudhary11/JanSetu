@@ -42,6 +42,7 @@ class ComplaintListCreateView(APIView):
         return Response(ComplaintSerializer(query[:100], many=True).data)
 
     def post(self, request):
+        """Submit a complaint; only citizen accounts may do so."""
         if role_name(request.user) != "Citizen":
             return Response({"detail": "Only Citizen accounts can submit citizen complaints"}, status=403)
         category = str(request.data.get("category", "")).strip()
