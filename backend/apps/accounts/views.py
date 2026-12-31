@@ -84,6 +84,7 @@ class LoginView(APIView):
 
 
 class RefreshView(APIView):
+    """Public endpoint that exchanges a refresh token."""
     permission_classes = [AllowAny]
     authentication_classes = []
 
