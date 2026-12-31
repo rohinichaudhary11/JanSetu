@@ -22,6 +22,7 @@ class KnowledgeDocumentCreateView(APIView):
 
 class KnowledgeUploadView(APIView):
     def post(self, request):
+        """Check the uploaded file and its metadata before ingesting it."""
         upload = request.FILES.get("file")
         if upload is None or not upload.name:
             return Response({"detail": "A filename is required"}, status=400)
