@@ -59,6 +59,7 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    """Public endpoint that signs a user in."""
     permission_classes = [AllowAny]
     authentication_classes = []
 
