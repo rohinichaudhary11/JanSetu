@@ -218,6 +218,7 @@ def invitation_dict(item):
 
 
 class InvitationCreateView(APIView):
+    """Invitation management, limited to Super Admin and Municipal Admin."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
