@@ -46,6 +46,7 @@ def reindex_document(document_id):
 
 
 def search_knowledge(query, limit=5):
+    """Return the knowledge chunks that best match a query."""
     query = (query or "").strip()
     if not query:
         return []
