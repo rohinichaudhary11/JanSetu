@@ -31,6 +31,7 @@ class IncidentReadSerializer(serializers.ModelSerializer):
 
 
 class IncidentWriteSerializer(serializers.ModelSerializer):
+    """Validate incident data on create and update."""
     source = serializers.CharField(required=False, default="Synthetic Demo Dataset", max_length=50)
     confidence = serializers.FloatField(required=False, default=0.0)
     department = serializers.CharField(required=False, default="Municipal Corporation", max_length=80)
