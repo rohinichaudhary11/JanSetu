@@ -8,6 +8,7 @@ else:
 
 
 class Incident(models.Model):
+    """A civic incident with its type, location and severity."""
     id = models.CharField(max_length=36, primary_key=True)
     incident_id = models.CharField(max_length=32, unique=True)
     title = models.CharField(max_length=180)
