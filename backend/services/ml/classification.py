@@ -12,6 +12,7 @@ RANDOM_STATE = 20261128
 
 def classify_incident(incident: Incident) -> MLPrediction:
     # Exclude the target to prevent a trivially optimistic self-prediction.
+    """Predict an incident's category from the other recorded incidents."""
     rows = list(Incident.objects.exclude(pk=incident.pk).order_by("id"))
     labels = [row.incident_type for row in rows]
     if len(set(labels)) < 2 or not rows:
