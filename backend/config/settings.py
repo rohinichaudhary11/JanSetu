@@ -29,6 +29,7 @@ if os.name == "nt" and GDAL_LIBRARY_PATH:
 
 
 def database_config() -> dict[str, object]:
+    """Build the database settings from DATABASE_URL or the separate DB_* variables."""
     raw = env("DATABASE_URL", "")
     explicit_db_fields = any(env(name, "") for name in ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT"))
     if raw and not explicit_db_fields:
