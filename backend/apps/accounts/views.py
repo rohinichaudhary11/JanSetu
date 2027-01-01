@@ -135,6 +135,7 @@ def privileged(user):
 
 
 class UserListView(APIView):
+    """List accounts for privileged users, newest first."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
