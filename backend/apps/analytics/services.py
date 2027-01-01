@@ -74,6 +74,7 @@ def trends(city="Meerut", days=7):
 
 
 def impact_network(city="Meerut", incident_id=None):
+    """Build the nodes and edges linking a city's recent incidents to their impact."""
     rows = Incident.objects.filter(city=city).order_by("-reported_at")
     if incident_id:
         rows = rows.filter(incident_id=incident_id)
